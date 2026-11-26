@@ -63,3 +63,19 @@ func change_scene(scene_path: String, params: Dictionary = {}) -> void:
     # Fade in
     _tween = create_tween()
     _tween.tween_property(_overlay, "modulate:a", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Reveal a lobby that was initialized behind the title screen.
+func change_to_preloaded_lobby(lobby) -> void:
+    _tween = create_tween()
+    _tween.tween_property(_overlay, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    await _tween.finished
+
+    var current_scene: Node = get_tree().current_scene
+    if current_scene:
+        current_scene.queue_free()
+    get_tree().current_scene = lobby
+    lobby.finish_startup()
+
+    _tween = create_tween()
+    _tween.tween_property(_overlay, "modulate:a", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

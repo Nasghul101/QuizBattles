@@ -61,7 +61,7 @@ func _on_unfried_buton_pressed():
     unfriend_popup.visible = true
 
 
-func _on_yes_button_pressed() -> void:
+func _on_yes_pressed() -> void:
     if not UserDatabase.is_signed_in():
         push_error("Cannot unfriend: no user signed in")
         unfriend_popup.visible = false
@@ -79,5 +79,5 @@ func _on_yes_button_pressed() -> void:
     friend_removed.emit()
 
 
-func _on_no_button_pressed():
+func _on_no_pressed():
     unfriend_popup.visible = false

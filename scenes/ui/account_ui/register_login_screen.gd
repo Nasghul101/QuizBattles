@@ -49,12 +49,6 @@ func _update_button_state() -> void:
     # Disable if login error flag is set
     log_in_button.disabled = not all_fields_filled or _login_failed or _login_in_progress
 
-
-## Handle BackButton press - return to main lobby
-func _on_back_button_pressed() -> void:
-    Utils.navigate_to_scene("main_lobby")
-
-
 ## Handle NewAccountButton press - navigate to account registration
 func _on_new_account_button_pressed() -> void:
     Utils.navigate_to_scene("account_registration")

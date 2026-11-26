@@ -30,6 +30,8 @@ const EMAIL_ADDRESS_PATTERN := "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
 
 ## Cloud Function that applies the statistics of a finished match
 const STATISTICS_FUNCTION := "processMatchStatistics"
+## Cloud Function that finalizes a match when a participant gives up.
+const FORFEIT_MATCH_FUNCTION := "forfeitMatch"
 ## Cloud Function that stores a random-opponent search or pairs two waiting players.
 const RANDOM_OPPONENT_FUNCTION := "findRandomOpponent"
 ## Match mode used for matches created from a friend invite (also the default of legacy matches).
@@ -155,9 +157,25 @@ func _fs_delete(collection: String, doc_id: String) -> Dictionary:
     await _lock()
     var doc := FirestoreDocument.new({"name": doc_id})
     doc.collection_name = collection
+    
+    # Clear error state before deletion attempt
+    _last_error = {}
+    
+    print_debug("Attempting to delete: collection=%s, doc_id=%s" % [collection, doc_id])
+    
+    # Call delete - the Firebase addon may throw an error on return,
+    # but if _last_error is empty after the call, the deletion succeeded
     var deleted: Variant = await Firebase.Firestore.collection(collection).delete(doc)
+    
     doc.free()
-    var res: Dictionary = _result(bool(deleted) and _last_error.is_empty())
+    
+    # Success = no error was set by Firebase callback
+    # (The addon bug causes an error on nil return even for successful deletes)
+    var success: bool = _last_error.is_empty()
+    if not success:
+        print_debug("Firestore error after delete: %s" % _last_error)
+    
+    var res: Dictionary = _result(success)
     _unlock()
     return res
 
@@ -526,6 +544,77 @@ func update_avatar(avatar_path: String) -> Dictionary:
 
     current_user.avatar_path = avatar_path
     return {"success": true, "avatar_path": avatar_path}
+
+
+## Delete the currently signed-in user's account completely.
+##
+## This method performs a complete deletion workflow:
+## 1. Forfeits all active matches (using FORFEIT_MATCH_FUNCTION)
+## 2. Deletes all friendships associated with the user
+## 3. Deletes the user profile document from Firestore
+## 4. Deletes the username claim document from Firestore (requires profile deletion first per security rules)
+## 5. Deletes the Firebase Auth account
+## 6. Clears the local session, signs out from Firebase Auth, and clears the device login cache
+##
+## If a critical deletion step fails, the method stops and returns an error without
+## proceeding to later steps. Match forfeits and friendship deletions that fail
+## are logged but do not block the deletion process.
+##
+## Returns {ok: bool, data: null, status: "", message: ""} following the standard
+## error response pattern.
+func delete_account() -> Dictionary:
+    if not is_signed_in():
+        return {"ok": false, "data": null, "status": "NOT_SIGNED_IN", "message": "No user is currently signed in"}
+
+    var username: String = current_user.username
+    var user_uid: String = current_user.uid
+    var normalized_username: String = username.to_lower()
+    
+    # Step 1: Forfeit all active matches (non-blocking on errors)
+    var active_matches: Array = await get_active_matches_for_player(username)
+    for match_data: Dictionary in active_matches:
+        var forfeit_result: Dictionary = await forfeit_match(match_data)
+        if not forfeit_result.success:
+            push_warning("Failed to forfeit match %s during account deletion: %s" % [match_data.get("match_id", "unknown"), forfeit_result.message])
+    
+    # Step 2: Delete all friendships (non-blocking on errors)
+    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
+        .from("friendships") \
+        .where("participant_uids", FirestoreQuery.OPERATOR.ARRAY_CONTAINS, user_uid)
+    var friends_res: Dictionary = await _fs_query(firestore_query)
+    if friends_res.ok:
+        for friendship_item: Dictionary in friends_res.data:
+            var friendship_delete_result: Dictionary = await _fs_delete("friendships", friendship_item.id)
+            if not friendship_delete_result.ok:
+                push_warning("Failed to delete friendship %s during account deletion: %s" % [friendship_item.id, friendship_delete_result.message])
+    else:
+        push_warning("Could not query friendships during account deletion: %s" % friends_res.message)
+    
+    # Step 3: Delete user profile from Firestore (must happen before username claim and auth deletion)
+    var deletion_result: Dictionary = await _fs_delete("users", user_uid)
+    if not deletion_result.ok:
+        return deletion_result
+    
+    # Step 4: Delete username claim from Firestore (security rules require users/{uid} to not exist)
+    var username_claim_delete: Dictionary = await _fs_delete("usernames", _doc_id(normalized_username))
+    if not username_claim_delete.ok:
+        return username_claim_delete
+    
+    # Step 5: Delete Firebase Auth account (must happen after all Firestore deletions complete)
+    var auth_delete: Dictionary = await _auth_request(func() -> void: Firebase.Auth.delete_user_account())
+    if not auth_delete.success:
+        return {
+            "ok": false,
+            "data": null,
+            "status": str(auth_delete.get("error_code", "AUTH_ERROR")),
+            "message": str(auth_delete.get("message", "Failed to delete authentication account"))
+        }
+    
+    # Step 6: Clear local session and sign out
+    sign_out()
+    LocalCache.forget_session()
+    
+    return {"ok": true, "data": null, "status": "", "message": ""}
 
 
 ## ============================================================================
@@ -1038,6 +1127,33 @@ func update_match(match_data: Dictionary) -> Dictionary:
     if not res.ok:
         return _backend_fail(res)
     return {"success": true}
+
+
+## Give up an active match; the backend derives the forfeiting participant.
+func forfeit_match(match_data: Dictionary) -> Dictionary:
+    if not is_signed_in():
+        return _fail("NOT_SIGNED_IN", "No user is currently signed in")
+    if not match_data.has("match_id") or not match_data.has("players") or match_data.players.size() != 2:
+        return _fail("INVALID_MATCH", "Cannot give up: invalid match data")
+
+    var task: FunctionTask = Firebase.Functions.execute(
+        FORFEIT_MATCH_FUNCTION, HTTPClient.METHOD_POST, {}, {"match_id": match_data.match_id}
+    )
+    var response: Variant = await task.task_finished
+    if not task.error.is_empty() or not response is Dictionary:
+        return _fail("FORFEIT_FAILED", "Could not give up match: %s" % str(task.error))
+    if not response.has("processed") or not response.has("already_processed"):
+        return _fail("FORFEIT_FAILED", "Invalid response from give-up operation")
+
+    if response.processed:
+        for player: String in match_data.players:
+            GlobalSignalBus.player_stats_updated.emit(player)
+    return {
+        "success": true,
+        "processed": bool(response.processed),
+        "already_processed": bool(response.already_processed),
+        "already_finished": bool(response.get("already_finished", false))
+    }
 
 
 func delete_match(match_id: String) -> bool:

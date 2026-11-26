@@ -22,9 +22,9 @@ const _API_VERSION : String = "v1"
 signal error(code, status, message)
 
 enum Requests {
-	NONE = -1,  ## Firestore is not processing any request.
-	LIST,       ## Firestore is processing a [code]list()[/code] request checked a collection.
-	QUERY       ## Firestore is processing a [code]query()[/code] request checked a collection.
+    NONE = -1,  ## Firestore is not processing any request.
+    LIST,       ## Firestore is processing a [code]list()[/code] request checked a collection.
+    QUERY       ## Firestore is processing a [code]query()[/code] request checked a collection.
 }
 
 # TODO: Implement cache size limit
@@ -69,19 +69,19 @@ var _current_query: FirestoreQuery
 ## @args path
 ## @return FirestoreCollection
 func collection(path : String) -> FirestoreCollection:
-	for coll in get_children():
-		if coll is FirestoreCollection:
-			if coll.collection_name == path:
-				return coll
-			
-	var coll : FirestoreCollection = FirestoreCollection.new()
-	coll._extended_url = _extended_url
-	coll._base_url = _base_url
-	coll._config = _config
-	coll.auth = auth
-	coll.collection_name = path
-	add_child(coll)
-	return coll
+    for coll in get_children():
+        if coll is FirestoreCollection:
+            if coll.collection_name == path:
+                return coll
+            
+    var coll : FirestoreCollection = FirestoreCollection.new()
+    coll._extended_url = _extended_url
+    coll._base_url = _base_url
+    coll._config = _config
+    coll.auth = auth
+    coll.collection_name = path
+    add_child(coll)
+    return coll
 
 
 ## Issue a query checked your Firestore database.
@@ -98,22 +98,22 @@ func collection(path : String) -> FirestoreCollection:
 ## @arg-types FirestoreQuery
 ## @return Array[FirestoreDocument]
 func query(query : FirestoreQuery) -> Array:
-	if query.aggregations.size() > 0:
-		Firebase._printerr("Aggregation query sent with normal query call: " + str(query))
-		return []
-		
-	var task : FirestoreTask = FirestoreTask.new()
-	task.action = FirestoreTask.Task.TASK_QUERY
-	var body: Dictionary = { structuredQuery = query.query }
-	var url: String = _base_url + (_extended_url + query.sub_collection_path).rstrip("/") + _query_suffix
-	
-	task.data = query
-	task._fields = JSON.stringify(body)
-	task._url = url
-	_pooled_request(task)
-	var t = await _handle_task_finished(task)
-	return t if t else []
-	
+    if query.aggregations.size() > 0:
+        Firebase._printerr("Aggregation query sent with normal query call: " + str(query))
+        return []
+        
+    var task : FirestoreTask = FirestoreTask.new()
+    task.action = FirestoreTask.Task.TASK_QUERY
+    var body: Dictionary = { structuredQuery = query.query }
+    var url: String = _base_url + (_extended_url + query.sub_collection_path).rstrip("/") + _query_suffix
+    
+    task.data = query
+    task._fields = JSON.stringify(body)
+    task._url = url
+    _pooled_request(task)
+    var t = await _handle_task_finished(task)
+    return t if t else []
+    
 ## Issue an aggregation query (sum, average, count) against your Firestore database;
 ## cheaper than a normal query and counting (for instance) values directly.
 ##
@@ -129,22 +129,22 @@ func query(query : FirestoreQuery) -> Array:
 ## @arg-types FirestoreQuery
 ## @return Variant representing the array results of the aggregation query
 func aggregation_query(query : FirestoreQuery) -> Variant:
-	if query.aggregations.size() == 0:
-		Firebase._printerr("Aggregation query sent with no aggregation values: " + str(query))
-		return 0
-		
-	var task : FirestoreTask = FirestoreTask.new()
-	task.action = FirestoreTask.Task.TASK_AGG_QUERY
-	
-	var body: Dictionary = { structuredAggregationQuery = { structuredQuery = query.query, aggregations = query.aggregations } }
-	var	url: String = _base_url + _extended_url + _agg_query_suffix
+    if query.aggregations.size() == 0:
+        Firebase._printerr("Aggregation query sent with no aggregation values: " + str(query))
+        return 0
+        
+    var task : FirestoreTask = FirestoreTask.new()
+    task.action = FirestoreTask.Task.TASK_AGG_QUERY
+    
+    var body: Dictionary = { structuredAggregationQuery = { structuredQuery = query.query, aggregations = query.aggregations } }
+    var	url: String = _base_url + _extended_url + _agg_query_suffix
 
-	task.data = query
-	task._fields = JSON.stringify(body)
-	task._url = url
-	_pooled_request(task)
-	var result = await _handle_task_finished(task)
-	return result
+    task.data = query
+    task._fields = JSON.stringify(body)
+    task._url = url
+    _pooled_request(task)
+    var result = await _handle_task_finished(task)
+    return result
 
 ## Request a list of contents (documents and/or collections) inside a collection, specified by its [i]id[/i]. This method will return an Array[FirestoreDocument]
 ## @args collection_id, page_size, page_token, order_by
@@ -152,103 +152,105 @@ func aggregation_query(query : FirestoreQuery) -> Variant:
 ## @arg-defaults , 0, "", ""
 ## @return Array[FirestoreDocument]
 func list(path : String = "", page_size : int = 0, page_token : String = "", order_by : String = "") -> Array:
-	var task : FirestoreTask = FirestoreTask.new()
-	task.action = FirestoreTask.Task.TASK_LIST
-	var url : String = _base_url + _extended_url + path
-	if page_size != 0:
-		url+="?pageSize="+str(page_size)
-	if page_token != "":
-		url+="&pageToken="+page_token
-	if order_by != "":
-		url+="&orderBy="+order_by
+    var task : FirestoreTask = FirestoreTask.new()
+    task.action = FirestoreTask.Task.TASK_LIST
+    var url : String = _base_url + _extended_url + path
+    if page_size != 0:
+        url+="?pageSize="+str(page_size)
+    if page_token != "":
+        url+="&pageToken="+page_token
+    if order_by != "":
+        url+="&orderBy="+order_by
 
-	task.data = [path, page_size, page_token, order_by]
-	task._url = url
-	_pooled_request(task)
-	var t = await _handle_task_finished(task)
-	return t if t else []
+    task.data = [path, page_size, page_token, order_by]
+    task._url = url
+    _pooled_request(task)
+    var t = await _handle_task_finished(task)
+    return t if t else []
 
 
 func _set_config(config_json : Dictionary) -> void:
-	_config = config_json
-	_cache_loc = _config["cacheLocation"]
-	if not _config.has("databaseName") || _config.databaseName.is_empty():
-		_config.databaseName = "(default)"
-	_extended_url = _extended_url.format({"PROJECT_ID":_config.projectId, "DATABASE_NAME":_config.databaseName})
-	# Since caching is causing a lot of issues, I'm removing this check for now. We will revisit this in the future, once we have some time to investigate why the cache is being corrupted.
+    _config = config_json
+    _cache_loc = _config["cacheLocation"]
+    if not _config.has("databaseName") || _config.databaseName.is_empty():
+        _config.databaseName = "(default)"
+    _extended_url = _extended_url.format({"PROJECT_ID":_config.projectId, "DATABASE_NAME":_config.databaseName})
+    # Since caching is causing a lot of issues, I'm removing this check for now. We will revisit this in the future, once we have some time to investigate why the cache is being corrupted.
 
-	_check_emulating()
+    _check_emulating()
 
 func _check_emulating() -> void :
-	## Check emulating
-	_base_url = ""
-	if not Firebase.emulating:
-		_base_url = "https://firestore.googleapis.com/{version}/".format({ version = _API_VERSION })
-	else:
-		var emulator_config: Dictionary = _config.get("emulators", {})
-		var ports: Dictionary = emulator_config.get("ports", {})
-		var port := str(ports.get("firestore", ""))
-		if not port.is_valid_int() or int(port) < 1 or int(port) > 65535:
-			Firebase._printerr("You are in 'emulated' mode, but the port for Firestore has not been configured.")
-		else:
-			_base_url = Firebase.get_emulator_url(port, "{version}/".format({ version = _API_VERSION }))
+    ## Check emulating
+    _base_url = ""
+    if not Firebase.emulating:
+        _base_url = "https://firestore.googleapis.com/{version}/".format({ version = _API_VERSION })
+    else:
+        var emulator_config: Dictionary = _config.get("emulators", {})
+        var ports: Dictionary = emulator_config.get("ports", {})
+        var port := str(ports.get("firestore", ""))
+        if not port.is_valid_int() or int(port) < 1 or int(port) > 65535:
+            Firebase._printerr("You are in 'emulated' mode, but the port for Firestore has not been configured.")
+        else:
+            _base_url = Firebase.get_emulator_url(port, "{version}/".format({ version = _API_VERSION }))
 
 func _pooled_request(task : FirestoreTask) -> void:
-	if (auth == null or auth.is_empty()) and not Firebase.emulating:
-		Firebase._print("Unauthenticated request issued...")
-		Firebase.Auth.login_anonymous()
-		var result : Array = await Firebase.Auth.auth_request
-		if result[0] != 1:
-			_check_auth_error(result[0], result[1])
-		Firebase._print("Client connected as Anonymous")
+    if (auth == null or auth.is_empty()) and not Firebase.emulating:
+        Firebase._print("Unauthenticated request issued...")
+        Firebase.Auth.login_anonymous()
+        var result : Array = await Firebase.Auth.auth_request
+        if result[0] != 1:
+            _check_auth_error(result[0], result[1])
+        Firebase._print("Client connected as Anonymous")
 
-	if auth != null and auth.has("idtoken"):
-		task._headers = PackedStringArray([_AUTHORIZATION_HEADER + str(auth.idtoken)])
+    if auth != null and auth.has("idtoken"):
+        task._headers = PackedStringArray([_AUTHORIZATION_HEADER + str(auth.idtoken)])
 
-	var	http_request = HTTPRequest.new()
-	http_request.timeout = 5
-	Utilities.fix_http_request(http_request)
-	add_child(http_request)
-	http_request.request_completed.connect(
-		func(result, response_code, headers, body): 
-			task._on_request_completed(result, response_code, headers, body)
-			http_request.queue_free()
-	)
-	
-	http_request.request(task._url, task._headers, task._method, task._fields)
+    var	http_request = HTTPRequest.new()
+    http_request.timeout = 5
+    Utilities.fix_http_request(http_request)
+    add_child(http_request)
+    http_request.request_completed.connect(
+        func(result, response_code, headers, body): 
+            task._on_request_completed(result, response_code, headers, body)
+            http_request.queue_free()
+    )
+    
+    http_request.request(task._url, task._headers, task._method, task._fields)
 
 func _on_FirebaseAuth_login_succeeded(auth_result : Dictionary) -> void:
-	auth = auth_result
-	for coll in get_children():
-		if coll is FirestoreCollection:
-			coll.auth = auth
+    auth = auth_result
+    for coll in get_children():
+        if coll is FirestoreCollection:
+            coll.auth = auth
 
 func _on_FirebaseAuth_token_refresh_succeeded(auth_result : Dictionary) -> void:
-	auth = auth_result
-	for coll in get_children():
-		if coll is FirestoreCollection:
-			coll.auth = auth
+    auth = auth_result
+    for coll in get_children():
+        if coll is FirestoreCollection:
+            coll.auth = auth
 
 func _on_FirebaseAuth_logout() -> void:
-	auth = {}
+    auth = {}
 
 func _check_auth_error(code : int, message : String) -> void:
-	var err : String
-	match code:
-		400: err = "Please enable the Anonymous Sign-in method, or Authenticate the Client before issuing a request"
-	Firebase._printerr(err)
-	Firebase._printerr(message)
+    var err : String
+    match code:
+        400: err = "Please enable the Anonymous Sign-in method, or Authenticate the Client before issuing a request"
+    Firebase._printerr(err)
+    Firebase._printerr(message)
 
 func _handle_task_finished(task : FirestoreTask):
-	await task.task_finished
-	
-	if task.error.keys().size() > 0:
-		error.emit(task.error)
+    await task.task_finished
+    
+    if task.error.keys().size() > 0:
+        error.emit(task.error)
 
-	# For tasks that return Array, returning null would crash with a typed return violation
-	# Return [] as a safe fallback for query and list tasks.
-	if task.data == null:
-		match task.action:
-			FirestoreTask.Task.TASK_QUERY, FirestoreTask.Task.TASK_LIST, FirestoreTask.Task.TASK_AGG_QUERY:
-				return []
-	return task.data
+    # For tasks that return Array, returning null would crash with a typed return violation
+    # Return [] as a safe fallback for query and list tasks.
+    if task.data == null:
+        match task.action:
+            FirestoreTask.Task.TASK_QUERY, FirestoreTask.Task.TASK_LIST, FirestoreTask.Task.TASK_AGG_QUERY:
+                return []
+            FirestoreTask.Task.TASK_DELETE:
+                return true
+    return task.data

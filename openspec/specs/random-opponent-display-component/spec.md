@@ -54,7 +54,7 @@ A match card SHALL show the match highlighted when it is the player's turn.
 - **AND** `FaceRandomOpponentButton` is enabled
 
 ### Requirement: One match card per active random match
-The challenge page SHALL show one match card for each active random-opponent match of the player, in addition to the search card.
+The challenge page SHALL show one match card for each active or undismissed finished random-opponent match of the player, in addition to the search card.
 
 #### Scenario: Opponent found
 - **WHEN** the player's search is paired with another player
@@ -67,12 +67,19 @@ The challenge page SHALL show one match card for each active random-opponent mat
 
 #### Scenario: Match finished
 - **WHEN** a random-opponent match finishes
-- **THEN** its match card is removed from the challenge page
+- **THEN** its match card remains visible to each player who has not dismissed it
+- **AND** it shows a finished state rather than a turn
 - **AND** the other cards are unchanged
+
+#### Scenario: Player dismisses a finished match
+- **WHEN** a player dismisses a finished random match
+- **THEN** its card is removed from that player's challenge page
+- **AND** remains available to the opponent until they dismiss it
 
 #### Scenario: Matches restored on open
 - **WHEN** the challenge page opens
-- **THEN** a match card exists for every active random-opponent match of the player, with the state for its current turn
+- **THEN** a match card exists for every active or undismissed finished random-opponent match of the player
+- **AND** each active match shows the state for its current turn
 
 ### Requirement: Opening the match
 Pressing `FaceRandomOpponentButton` on a match card SHALL open that card's match.

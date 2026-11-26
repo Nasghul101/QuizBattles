@@ -2,7 +2,7 @@
 
 A comprehensive readiness report that audits the QuizBattles project before Google Play Store submission, identifying critical blockers, code issues, pending work, and actionable recommendations.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Identify Critical Play Store Blockers
 

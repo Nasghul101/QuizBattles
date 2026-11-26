@@ -5,19 +5,6 @@ Defines navigation and interaction behavior for the registration and login scree
 
 ## Requirements
 
-### Requirement: Back Navigation to Main Lobby
-The register/login screen SHALL provide navigation back to the main lobby screen.
-
-**Rationale:** Allow users to return to the main lobby without completing login or registration.
-
-#### Scenario: Navigate back to main lobby
-**GIVEN** the user is on the register/login screen  
-**WHEN** the BackButton is pressed  
-**THEN** the screen SHALL transition to `res://scenes/ui/main_lobby_screen.tscn` using TransitionManager  
-**AND** the transition SHALL include fade effects
-
----
-
 ### Requirement: Navigation to Account Registration
 The register/login screen SHALL provide navigation to the account registration screen.
 
@@ -48,17 +35,14 @@ The register/login screen SHALL navigate to the account management screen after 
 
 ---
 
-### Requirement: Navigation Error Handling
-The register/login screen SHALL handle navigation failures gracefully by returning to the main lobby.
+### Requirement: Navigation Error Handling Without Bypassing Authentication
+The register/login screen SHALL handle navigation failures without granting unauthenticated access to the main lobby.
 
-**Rationale:** Ensure users can recover from navigation errors and have a safe fallback screen.
-
-#### Scenario: Handle transition failure and return to main lobby
-**GIVEN** a scene transition is initiated  
-**WHEN** the transition fails (e.g., scene path not found)  
-**THEN** the screen SHALL log an error to the console using `push_error()`  
-**AND** the screen SHALL transition back to `res://scenes/ui/main_lobby_screen.tscn`  
-**AND** the fallback transition SHALL use TransitionManager with fade effects
+#### Scenario: Handle a navigation failure
+- **GIVEN** a scene transition from the register/login screen is initiated
+- **WHEN** the transition fails
+- **THEN** the error is logged
+- **AND** the user remains on the register/login screen
 
 ### Requirement: Enable Login Button Based on Input Field Content
 The LogInButton SHALL be enabled only when both the email and password input fields contain text.

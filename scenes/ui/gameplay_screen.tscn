@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://pj7nlpjyhaax" path="res://assets/ui/PlayButton.png" id="7_pqwmq"]
 [ext_resource type="Script" uid="uid://du2is7604h5ib" path="res://scenes/ui/components/category_popup_component.gd" id="8_catpop"]
 [ext_resource type="Texture2D" uid="uid://c1h6y31s6k6ln" path="res://assets/ui/PlayButton_Highlighted.png" id="8_k136l"]
+[ext_resource type="PackedScene" uid="uid://c6y0gqgspvtv4" path="res://scenes/ui/components/yes_no_popup.tscn" id="10_ffyqh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uvioe"]
 bg_color = Color(0.19215687, 0, 0.24313726, 1)
@@ -161,10 +162,10 @@ layout_mode = 2
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=1498928354]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme_override_constants/margin_left = 35
-theme_override_constants/margin_top = 35
-theme_override_constants/margin_right = 35
-theme_override_constants/margin_bottom = 35
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
 
 [node name="BackButton" parent="MarginContainer/VBoxContainer/HBoxContainer2/MarginContainer" unique_id=126928124 instance=ExtResource("6_jknti")]
 layout_mode = 2
@@ -192,6 +193,21 @@ theme_override_font_sizes/font_size = 80
 text = "COMMON_PLAY_BUTTON"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=661222763]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="GiveUpButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer2/MarginContainer2" unique_id=391438639]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "GAMEPLAY_SCREEN_GIVE_UP_MATCH"
+autowrap_mode = 3
 
 [node name="FinishGamePopup" type="MarginContainer" parent="." unique_id=1838578546]
 visible = false
@@ -431,5 +447,18 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 
+[node name="GiveUpPopup" parent="." unique_id=1121249608 instance=ExtResource("10_ffyqh")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 800
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 800
+pop_up_message = "GAMEPLAY_SCREEN_GIVE_UP_POPUP"
+
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/MarginContainer/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/MarginContainer2/GiveUpButton" to="." method="_on_give_up_button_pressed"]
+[connection signal="no_pressed" from="GiveUpPopup" to="." method="_on_give_up_popup_no_pressed"]
+[connection signal="yes_pressed" from="GiveUpPopup" to="." method="_on_give_up_popup_yes_pressed"]

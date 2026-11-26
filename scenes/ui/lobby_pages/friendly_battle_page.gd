@@ -4,23 +4,44 @@ extends Control
 const FRIENDLY_DUEL_BUTTON_L = preload("res://scenes/ui/components/friendly_duel_button_l.tscn")
 const FRIENDLY_DUEL_BUTTON_R = preload("res://scenes/ui/components/friendly_duel_button_r.tscn")
 
+signal initial_load_finished
+
 @onready var friend_list_l : VBoxContainer = %FriendsListL
 @onready var friend_list_r : VBoxContainer = %FriendsListR
 
+var initial_load_done: bool = false
 var _loading_matches: bool = false
+var _initial_refresh_again: bool = false
 
 func _ready() -> void:
-    await _populate_active_matches()
-    
     # Listen for new matches being created
     GlobalSignalBus.match_created.connect(_on_match_created)
-    GlobalSignalBus.matches_changed.connect(_populate_active_matches)
+    GlobalSignalBus.matches_changed.connect(_request_match_refresh)
+    
+    # Wait for LiveUpdateService to complete baseline poll before loading matches
+    if not LiveUpdateService._baseline_ready:
+        await LiveUpdateService.baseline_data_ready
+    
+    while true:
+        _initial_refresh_again = false
+        await _populate_active_matches()
+        if not _initial_refresh_again:
+            break
+    initial_load_done = true
+    initial_load_finished.emit()
 
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_VISIBILITY_CHANGED:
-        if visible and is_inside_tree():
+        if visible and initial_load_done and is_inside_tree():
             _populate_active_matches()
+
+
+func _request_match_refresh() -> void:
+    if not initial_load_done:
+        _initial_refresh_again = true
+    else:
+        _populate_active_matches()
 
 
 ## Populate friend lists with friendly_duel_button components for active multiplayer matches
@@ -110,7 +131,7 @@ func _on_match_created(_match_id: String, player1: String, player2: String) -> v
     if UserDatabase.is_signed_in():
         var current_username = UserDatabase.current_user.username
         if current_username == player1 or current_username == player2:
-            _populate_active_matches()
+            _request_match_refresh()
 
 
 ## Handle button press to navigate to gameplay screen

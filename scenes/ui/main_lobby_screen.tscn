@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://d2oj6872a8b7u" path="res://resources/icon_profile.tres" id="4_gj36w"]
 [ext_resource type="Texture2D" uid="uid://dg1t835qf2fwf" path="res://resources/icon_notification.tres" id="6_gj36w"]
 [ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="7_ns136"]
+[ext_resource type="Script" uid="uid://bttgnk3bb2a8i" path="res://addons/font_auto_size_labels/auto_size_label.gd" id="7_wajwn"]
 [ext_resource type="PackedScene" uid="uid://crnu6goxc6w28" path="res://scenes/ui/lobby_pages/socials_page.tscn" id="8_wn6oh"]
 [ext_resource type="PackedScene" uid="uid://dshoppagedumm" path="res://scenes/ui/lobby_pages/shop_page.tscn" id="9_shop1"]
 [ext_resource type="PackedScene" uid="uid://dgt40tmm1tgde" path="res://scenes/ui/navigation_bar.tscn" id="10_nv11"]
@@ -93,7 +94,7 @@ theme_override_constants/separation = 30
 [node name="AccountButton" type="TextureButton" parent="VBoxContainer/TextureRect/MarginContainer/HBoxContainer" unique_id=1086936617]
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 0
 size_flags_vertical = 4
 texture_normal = ExtResource("4_gj36w")
 ignore_texture_size = true
@@ -106,24 +107,33 @@ press_transition = 11
 press_scale = Vector2(1.2, 1.2)
 metadata/_custom_type_script = "uid://bjq3n5yrdthqi"
 
-[node name="PageName" type="Label" parent="VBoxContainer/TextureRect/MarginContainer/HBoxContainer" unique_id=875561421]
+[node name="PageName" type="Label" parent="VBoxContainer/TextureRect/MarginContainer/HBoxContainer" unique_id=1100303375]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 300)
+custom_minimum_size = Vector2(300, 180)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 offset_transform_enabled = true
 offset_transform_position = Vector2(0, 50)
+theme_override_constants/outline_size = 0
 theme_override_fonts/font = ExtResource("3_wn6oh")
 theme_override_font_sizes/font_size = 100
 text = "Pages"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("7_wajwn")
+_max_size = 100
+_outline_ratio = 0.0
+_current_font_size = 100
+_editor_defaults_set = true
+metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
 
 [node name="NotificationsButton" type="TextureButton" parent="VBoxContainer/TextureRect/MarginContainer/HBoxContainer" unique_id=1059205206]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
-size_flags_horizontal = 10
+size_flags_horizontal = 8
 size_flags_vertical = 4
 texture_normal = ExtResource("6_gj36w")
 ignore_texture_size = true
@@ -187,7 +197,7 @@ theme_override_constants/margin_bottom = 50
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="NotificationsPopUp" type="MarginContainer" parent="." unique_id=2140860605]
+[node name="NotificationsPopUp" type="MarginContainer" parent="." unique_id=2140860605 node_paths=PackedStringArray("pop_up_background")]
 unique_name_in_owner = true
 top_level = true
 layout_mode = 1
@@ -205,6 +215,7 @@ theme_override_constants/margin_top = 500
 theme_override_constants/margin_right = 120
 theme_override_constants/margin_bottom = 500
 script = ExtResource("14_e5qb5")
+pop_up_background = NodePath("PopUpBackground")
 
 [node name="Animation_Component" type="Node" parent="NotificationsPopUp" unique_id=1291520897]
 script = ExtResource("7_ns136")

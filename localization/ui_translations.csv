@@ -21,9 +21,14 @@ STAT_LABEL_TOTAL_ANSWERS,Total,Gesamt,作答總數
 STAT_LABEL_ACCURACY,Accuracy,Genauigkeit,正確率
 OPTIONS_POPUP_APPLY_CHANGES,Apply Changes,Änderungen übernehmen,套用變更
 OPTIONS_POPUP_REVERT_CHANGES,Revert Changes,Standard Einstellungen,還原預設值
+OPTIONS_POPUP_REVERT_CHANGES_CONFIRM,Are you sure you want to revert changes?,Möchten Sie wirklich die Änderungen zurücksetzen?,你確定要還原變更嗎？
 OPTIONS_POPUP_SELECT_LANGUAGE,Select Language,Sprache auswählen,選擇語言
+OPTIONS_POPUP_DELETE_ACCOUNT_LABEL,I want to delete my account,Ich möchte mein Konto löschen,我想刪除我的帳號
+OPTIONS_POPUP_DELETE_ACCOUNT_BUTTON,Delete Account,Konto löschen,刪除帳號
+OPTIONS_POPUP_DELETE_ACCOUNT_CONFIRM,Are you sure you want to delete your account?,Möchten Sie wirklich Ihr Konto löschen?,你確定要刪除你的帳號嗎？
 ACCOUNT_MANAGEMENT_CATEGORIES_HEADER,Categories,Kategorien,分類
 ACCOUNT_MANAGEMENT_LOG_OFF_BUTTON,Log off,Abmelden,登出
+ACCOUNT_MANAGEMENT_DELETE_ACCOUNT_BUTTON,Delete Account,Konto löschen,刪除帳號
 ACCOUNT_POPUP_INVITE_BUTTON,Invite to duel,Zum Duell einladen,邀請對戰
 ACCOUNT_POPUP_UNFRIEND_BUTTON,unfriend,freund entfernen,移除好友
 ACCOUNT_POPUP_UNFRIEND_CONFIRM_MESSAGE,Do you really want to unfriend that Player?,Möchtest du diesen Spieler wirklich entfreunden?,你確定要移除這位好友嗎？
@@ -42,6 +47,9 @@ FRIENDLY_DUEL_ROUND_LABEL,Round: %d,Runde: %d,回合：%d
 RESULT_COMPONENT_ROUND_LABEL,Round %d,Runde %d,第 %d 回合
 GAMEPLAY_SCREEN_FINISH_BUTTON,Finish,Beenden,結束
 GAMEPLAY_SCREEN_WINNER_LABEL,"""%s"" won","""%s"" hat gewonnen","""%s"" 獲勝"
+GAMEPLAY_SCREEN_GIVE_UP_MATCH,Give Up,Aufgeben,投降
+GAMEPLAY_SCREEN_GIVE_UP_POPUP,Are you sure you want to give up?,Möchten Sie wirklich aufgeben?,你確定要投降嗎？
+GAMEPLAY_SCREEN_GIVE_UP_FAILED,Could not finish the match. Please try again.,Das Spiel konnte nicht beendet werden. Bitte versuche es erneut.,無法結束對戰，請再試一次。
 QUIZ_SCREEN_NEXT_QUESTION_BUTTON,Next Question,Nächste Frage,下一題
 SETUP_SCREEN_HEADER,Game Setup,Spieleinstellungen,遊戲設定
 SETUP_SCREEN_ROUNDS_LABEL,Number of Rounds:,Anzahl der Runden:,回合數：
@@ -92,4 +100,5 @@ CHALLENGE_SCREEN_FACE_OPPONENT,Face random Opponent,Zufälligen Gegner herausfor
 CHALLENGE_SCREEN_SEARCH_OPPONENT,Searching for an opponent,Suche nach einem Gegner,正在尋找對手
 CHALLENGE_SCREEN_OPPONENT_TURN,Opponent's turn,Gegner ist am Zug,對手的回合
 CHALLENGE_SCREEN_YOUR_TURN,Your turn,Du bist am Zug,你的回合
+CHALLENGE_SCREEN_MATCH_FINISHED,Match finished,Spiel beendet,對戰已結束
 CHALLENGE_SCREEN_MORE_GAMEMODES,More Game Modes coming soon,Weitere Spielmodi folgen in Kürze,更多遊戲模式即將推出

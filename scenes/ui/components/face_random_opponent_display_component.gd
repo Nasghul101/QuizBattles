@@ -5,7 +5,7 @@ extends TextureRect
 ## Emitted when the card's button is pressed.
 signal pressed
 
-enum State { IDLE, SEARCHING, OPPONENT_TURN, YOUR_TURN }
+enum State { IDLE, SEARCHING, OPPONENT_TURN, YOUR_TURN, FINISHED }
 
 ## Match shown by this card (empty for the search card).
 var match_id: String = ""
@@ -49,8 +49,11 @@ func set_match(match_data: Dictionary) -> void:
     score_p_2.text = str(MatchHelper.calculate_player_score(match_data, opponent_username))
     round_label.text = tr("FRIENDLY_DUEL_ROUND_LABEL") % int(match_data.current_round)
 
-    var is_own_turn: bool = match_data.current_turn == own_username
-    _apply_state(State.YOUR_TURN if is_own_turn else State.OPPONENT_TURN)
+    if match_data.get("status") == "finished":
+        _apply_state(State.FINISHED)
+    else:
+        var is_own_turn: bool = match_data.current_turn == own_username
+        _apply_state(State.YOUR_TURN if is_own_turn else State.OPPONENT_TURN)
 
 
 func _apply_state(new_state: State) -> void:
@@ -58,7 +61,7 @@ func _apply_state(new_state: State) -> void:
     if not is_node_ready():
         return
 
-    var shows_match: bool = state == State.OPPONENT_TURN or state == State.YOUR_TURN
+    var shows_match: bool = state in [State.OPPONENT_TURN, State.YOUR_TURN, State.FINISHED]
     if UserDatabase.is_signed_in():
         name_p_1.text = UserDatabase.current_user.username
     score_p_1.visible = shows_match
@@ -77,6 +80,8 @@ func _apply_state(new_state: State) -> void:
             face_opponent_label.text = "CHALLENGE_SCREEN_OPPONENT_TURN"
         State.YOUR_TURN:
             face_opponent_label.text = "CHALLENGE_SCREEN_YOUR_TURN"
+        State.FINISHED:
+            face_opponent_label.text = "CHALLENGE_SCREEN_MATCH_FINISHED"
 
 
 func _on_face_random_opponent_button_pressed() -> void:

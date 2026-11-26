@@ -22,10 +22,13 @@ func _ready() -> void:
     highlight_shine.size.y = challenge_button.size.y
 
 ## Set the pressed (active) navigation button by page index
-func set_active_button(index: int) -> void:
+func set_active_button(index: int, animated: bool = true) -> void:
     for i: int in range(_nav_buttons.size()):
         if i == index:
-            change_highlight(_nav_buttons[i].position)
+            if animated:
+                change_highlight(_nav_buttons[i].position)
+            else:
+                highlight_shine.position = _nav_buttons[i].position
 
 
 func change_highlight(new_position: Vector2) -> void:

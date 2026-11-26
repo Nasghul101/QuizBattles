@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bev8rkjur2ihn" path="res://scenes/ui/pop_up.gd" id="7_x440c"]
 [ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="7_ypymt"]
 [ext_resource type="PackedScene" uid="uid://ctbg4s6mn7ekg" path="res://scenes/ui/components/back_button.tscn" id="8_x440c"]
+[ext_resource type="PackedScene" uid="uid://c6y0gqgspvtv4" path="res://scenes/ui/components/yes_no_popup.tscn" id="9_y03n6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_63srb"]
 bg_color = Color(0.12156863, 0.43137255, 0.050980393, 1)
@@ -368,7 +369,7 @@ size_flags_vertical = 8
 theme = ExtResource("2_xldbt")
 text = "ACCOUNT_MANAGEMENT_LOG_OFF_BUTTON"
 
-[node name="OptionsPopUp" type="MarginContainer" parent="." unique_id=335064094]
+[node name="OptionsPopUp" type="MarginContainer" parent="." unique_id=335064094 node_paths=PackedStringArray("pop_up_background")]
 unique_name_in_owner = true
 top_level = true
 layout_mode = 1
@@ -386,6 +387,7 @@ theme_override_constants/margin_top = 500
 theme_override_constants/margin_right = 120
 theme_override_constants/margin_bottom = 500
 script = ExtResource("7_x440c")
+pop_up_background = NodePath("PopUpBackground")
 
 [node name="Animation_Component" type="Node" parent="OptionsPopUp" unique_id=76113566]
 script = ExtResource("7_ypymt")
@@ -397,7 +399,6 @@ movement_position = Vector2(0, -2685)
 metadata/_custom_type_script = "uid://bjq3n5yrdthqi"
 
 [node name="PopUpBackground" type="Panel" parent="OptionsPopUp" unique_id=933052570]
-unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 500)
 layout_mode = 2
 theme = ExtResource("2_xldbt")
@@ -447,16 +448,16 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer" unique_id=1313178855]
+[node name="LanguageOption" type="HBoxContainer" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer" unique_id=1313178855]
 layout_mode = 2
 
-[node name="SelectLanguage" type="Label" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/HBoxContainer" unique_id=1388828728]
+[node name="SelectLanguage" type="Label" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/LanguageOption" unique_id=1388828728]
 layout_mode = 2
 text = "OPTIONS_POPUP_SELECT_LANGUAGE"
 
-[node name="LanguageOptions" type="OptionButton" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/HBoxContainer" unique_id=1775502802]
+[node name="LanguageOptions" type="OptionButton" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/LanguageOption" unique_id=1775502802]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 10
 theme = ExtResource("2_xldbt")
@@ -473,6 +474,21 @@ popup/item_3/id = 0
 popup/item_3/separator = true
 popup/item_4/text = "繁體中文"
 popup/item_4/id = 2
+
+[node name="DeleteAccountOption" type="HBoxContainer" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer" unique_id=1112134144]
+layout_mode = 2
+size_flags_vertical = 10
+
+[node name="Label" type="Label" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/DeleteAccountOption" unique_id=872484620]
+layout_mode = 2
+text = "OPTIONS_POPUP_DELETE_ACCOUNT_LABEL"
+
+[node name="DeleteAccountButton" type="Button" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/DeleteAccountOption" unique_id=1978759138]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 10
+text = "OPTIONS_POPUP_DELETE_ACCOUNT_BUTTON"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer" unique_id=1303069017]
 layout_mode = 2
@@ -493,9 +509,27 @@ theme_override_font_sizes/font_size = 40
 text = "OPTIONS_POPUP_REVERT_CHANGES"
 autowrap_mode = 3
 
+[node name="YesNoPopup" parent="OptionsPopUp/PopUpBackground" unique_id=1121249608 instance=ExtResource("9_y03n6")]
+unique_name_in_owner = true
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 45.0
+offset_top = 50.0
+offset_right = 894.0
+offset_bottom = 1506.0
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 200
+
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/OptionsButton" to="OptionsPopUp" method="_on_open_pop_up_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer2/LogOffButton" to="." method="_on_log_off_button_pressed"]
-[connection signal="item_selected" from="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/HBoxContainer/LanguageOptions" to="." method="_on_language_options_item_selected"]
+[connection signal="item_selected" from="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/LanguageOption/LanguageOptions" to="." method="_on_language_options_item_selected"]
+[connection signal="pressed" from="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/OptionsScrollContainer/MarginContainer/OptionsListContainer/DeleteAccountOption/DeleteAccountButton" to="." method="_on_delete_account_button_pressed"]
 [connection signal="pressed" from="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/HBoxContainer/ClosePopUpButton" to="OptionsPopUp" method="_on_close_pop_up_button_pressed"]
 [connection signal="pressed" from="OptionsPopUp/PopUpBackground/MarginContainer/NotificationContainer/HBoxContainer/RevertChangesButton" to="." method="_on_revert_changes_button_pressed"]
+[connection signal="no_pressed" from="OptionsPopUp/PopUpBackground/YesNoPopup" to="." method="_on_yes_no_popup_no_pressed"]
+[connection signal="yes_pressed" from="OptionsPopUp/PopUpBackground/YesNoPopup" to="." method="_on_yes_no_popup_yes_pressed"]

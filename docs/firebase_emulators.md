@@ -38,6 +38,9 @@ npm run test:functions
 # UserDatabase Auth, profile, social, match, and statistics integration
 npm run test:user-database
 
+# Gameplay give-up, stale-save recovery, and both players' result dismissal
+npx firebase emulators:exec --project demo-quizbattles --only auth,firestore,functions "node tests/firebase/run_auth_firestore_test.mjs tests/gameplay_give_up_test.gd"
+
 # Google ID-token registration with fake tokens (see docs/google_sign_in_setup.md)
 npm run test:google-sign-in
 
@@ -95,8 +98,11 @@ Run `npm run emulators` and launch the Godot project with the emulator configura
 -> works
 7. Confirm the emulator UI contains only the test accounts and records created during this run; no data from `data/user_database.json` should be present.
 -> works
+8. With two clients, open an active match and have one player confirm Give Up, including when that player leads. Confirm the opponent wins and both profiles record the win/loss. Open the finished match on the other client and dismiss it separately from each account. Repeat for a random match and confirm its card stays visible until each player dismisses it; normally finished random matches behave the same way.
 
 `processMatchStatistics` is an HTTP function (`POST /demo-quizbattles/us-central1/processMatchStatistics`) taking `{"match_id": "..."}` and an `Authorization: Bearer <Auth ID token>` header. The caller must be a match participant; the match's `players[i]` must be the username of `participant_uids[i]`.
+
+`forfeitMatch` uses the same request body and authentication. It derives the player giving up from the authenticated participant and atomically records `forfeited_by`, the finished status, and both profiles' statistics. Repeated requests leave the committed result unchanged.
 
 If `firebase emulators:*` reports Java 8 even though JDK 21 is installed, set `JAVA_HOME` to the JDK 21 installation before running the commands.  
 If `npm run test:auth-firestore` cannot find the `godot` command, set `GODOT_BIN` to your executable path (for example `C:\Ich hasse Windows\Godot\4.7.1\Godot_v4.7.1-stable_win64_console.exe`).

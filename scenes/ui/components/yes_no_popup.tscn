@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://c6y0gqgspvtv4"]
+
+[ext_resource type="Theme" uid="uid://cxninrmdvbey6" path="res://Styles/BasicTheme.tres" id="1_dbofr"]
+[ext_resource type="Script" uid="uid://dlabih5yhmhuw" path="res://scenes/ui/components/yes_no_popup.gd" id="1_q610c"]
+[ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="2_ux7ur"]
+[ext_resource type="Script" uid="uid://bttgnk3bb2a8i" path="res://addons/font_auto_size_labels/auto_size_label.gd" id="4_66lny"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_svdou"]
+bg_color = Color(0.14509805, 0, 0.16862746, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.9843137, 0.8627451, 0.9529412, 1)
+
+[node name="YesNoPopup" type="MarginContainer" unique_id=1121249608 node_paths=PackedStringArray("pop_up_background")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 500
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 500
+script = ExtResource("1_q610c")
+pop_up_background = NodePath("PopUpBackground")
+
+[node name="Animation_Component" type="Node" parent="." unique_id=1654278657]
+script = ExtResource("2_ux7ur")
+visible_animation = true
+visible_anim_time = 0.5
+visible_scale = Vector2(0, 0)
+metadata/_custom_type_script = "uid://bjq3n5yrdthqi"
+
+[node name="PopUpBackground" type="Panel" parent="." unique_id=1517980069]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("1_dbofr")
+
+[node name="MarginContainer" type="MarginContainer" parent="PopUpBackground" unique_id=564739160]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PopUpBackground/MarginContainer" unique_id=239243381]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Panel" type="Panel" parent="PopUpBackground/MarginContainer/VBoxContainer" unique_id=997953525]
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("1_dbofr")
+theme_override_styles/panel = SubResource("StyleBoxFlat_svdou")
+
+[node name="MarginContainer" type="MarginContainer" parent="PopUpBackground/MarginContainer/VBoxContainer/Panel" unique_id=1691826676]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="PopUpMessageLabel" type="Label" parent="PopUpBackground/MarginContainer/VBoxContainer/Panel/MarginContainer" unique_id=403498530]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("1_dbofr")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 60
+text = "Pop Up Message"
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("4_66lny")
+_max_size = 60
+_outline_ratio = 0.0
+_current_font_size = 60
+_editor_defaults_set = true
+metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PopUpBackground/MarginContainer/VBoxContainer" unique_id=94971393]
+layout_mode = 2
+theme_override_constants/separation = 70
+
+[node name="YesButton" type="Button" parent="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer" unique_id=152721303]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_dbofr")
+theme_override_font_sizes/font_size = 60
+text = "COMMON_YES"
+
+[node name="NoButton" type="Button" parent="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer" unique_id=354519974]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_dbofr")
+theme_override_font_sizes/font_size = 60
+text = "COMMON_NO"
+
+[connection signal="pressed" from="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer/YesButton" to="." method="_on_yes_button_pressed"]
+[connection signal="pressed" from="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer/NoButton" to="." method="_on_no_button_pressed"]

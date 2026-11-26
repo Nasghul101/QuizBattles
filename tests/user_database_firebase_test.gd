@@ -285,6 +285,28 @@ func _run() -> void:
     if not _expect((await _db.get_match(match_id)).is_empty(), "Deleted match still readable."):
         return
 
+    # Give up and retry without applying statistics twice.
+    var forfeited_id: String = await _db.create_match(_alice_name, _bob_name, 2, 2)
+    var forfeited_match: Dictionary = await _db.get_match(forfeited_id)
+    result = await _db.forfeit_match({"match_id": "missing-match", "players": [_alice_name, _bob_name]})
+    if not _expect(not result.success, "Giving up a missing match succeeded: %s" % str(result)):
+        return
+    result = await _db.forfeit_match(forfeited_match)
+    if not _expect(result.success and result.processed, "Giving up failed: %s" % str(result)):
+        return
+    stored = await _db.get_match(forfeited_id)
+    if not _expect(stored.status == "finished" and stored.stats_processed and stored.forfeited_by == _bob_name, "Forfeit outcome wrong: %s" % str(stored)):
+        return
+    result = await _db.forfeit_match(forfeited_match)
+    if not _expect(result.success and result.already_processed and not result.processed, "Forfeit retry wrong: %s" % str(result)):
+        return
+    bob_stats = await _db.get_user_data_for_display(_bob_name)
+    alice_stats = await _db.get_user_data_for_display(_alice_name)
+    if not _expect(bob_stats.losses == 1 and alice_stats.wins == 1 and bob_stats.total_games == 2 and alice_stats.total_games == 2, "Forfeit statistics wrong."):
+        return
+    if not _expect(await _db.delete_match(forfeited_id), "Forfeited match not deleted."):
+        return
+
     # Avatar and friendship removal
     result = await _db.update_avatar("res://assets/profile_pictures/other.png")
     if not _expect(result.success and (await _db.get_user_data_for_display(_bob_name)).avatar_path.ends_with("other.png"), "Avatar update failed: %s" % str(result)):

@@ -11,6 +11,11 @@ const POLL_INTERVAL: float = 5.0
 ## Upper bound for the backed-off interval after consecutive failures.
 const MAX_BACKOFF_INTERVAL: float = 30.0
 
+## Emitted when the first poll completes successfully for a signed-in user.
+## UI components can wait for this to ensure friends, matches, and notifications
+## are loaded before displaying the home screen.
+signal baseline_data_ready()
+
 var _timer: Timer
 var _polling: bool = false
 var _poll_failed: bool = false
@@ -90,6 +95,7 @@ func _apply_results(notifications: Array, friends: Array, matches: Array, search
     for item: Dictionary in matches:
         match_map[str(item.get("match_id", ""))] = item.hash()
 
+    var was_baseline_ready: bool = _baseline_ready
     if _baseline_ready:
         var notif_diff: Dictionary = diff_notifications(_notification_ids, notification_map)
         if not notif_diff.added.is_empty() or not notif_diff.removed.is_empty():
@@ -104,6 +110,9 @@ func _apply_results(notifications: Array, friends: Array, matches: Array, search
     _match_hashes = match_map
     _was_searching = searching
     _baseline_ready = true
+    
+    if not was_baseline_ready:
+        baseline_data_ready.emit()
 
 
 func _same_keys(a: Dictionary, b: Dictionary) -> bool:

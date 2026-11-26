@@ -63,6 +63,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_2na1r")
+expand_mode = 5
+stretch_mode = 5
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=222220450]
 layout_mode = 1
@@ -74,10 +76,11 @@ grow_vertical = 2
 theme_override_constants/margin_left = 90
 theme_override_constants/margin_top = 55
 theme_override_constants/margin_right = 90
-theme_override_constants/margin_bottom = 87
+theme_override_constants/margin_bottom = 70
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=968172056]
 layout_mode = 2
+theme_override_constants/separation = -20
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=275742067]
 layout_mode = 2
@@ -118,7 +121,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 theme = ExtResource("5_hso75")
 theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 47
+theme_override_font_sizes/font_size = 60
 text = "Player name"
 vertical_alignment = 1
 autowrap_mode = 3
@@ -127,7 +130,7 @@ script = ExtResource("6_0vg1a")
 _max_size = 60
 _min_size = 10
 _outline_ratio = 0.0
-_current_font_size = 47
+_current_font_size = 60
 _editor_defaults_set = true
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
 
@@ -135,7 +138,7 @@ metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 8
 theme_override_font_sizes/font_size = 60
 text = "5"
 horizontal_alignment = 1
@@ -144,7 +147,7 @@ vertical_alignment = 1
 [node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=326797708]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/margin_top = 90
+theme_override_constants/margin_top = 120
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/HBoxContainer/MarginContainer2" unique_id=1324442532]
 layout_mode = 2
@@ -162,7 +165,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 offset_transform_position = Vector2(0, -105)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 30
 text = "FRIENDLY_DUEL_ROUND_LABEL"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -210,7 +213,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 theme = ExtResource("5_hso75")
 theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 47
+theme_override_font_sizes/font_size = 60
 text = "Player name"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -220,7 +223,7 @@ script = ExtResource("6_0vg1a")
 _max_size = 60
 _min_size = 10
 _outline_ratio = 0.0
-_current_font_size = 47
+_current_font_size = 60
 _editor_defaults_set = true
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
 

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b0frkcn0f5ddu" path="res://scenes/ui/components/piechart.tscn" id="3_appl4"]
 [ext_resource type="FontFile" uid="uid://c2546x0aealwc" path="res://assets/Font/exo/Exo-ExtraBold.otf" id="4_cqb5n"]
 [ext_resource type="Texture2D" uid="uid://clb3c5hdk7apb" path="res://resources/icon_back.tres" id="5_p8j0m"]
+[ext_resource type="PackedScene" uid="uid://c6y0gqgspvtv4" path="res://scenes/ui/components/yes_no_popup.tscn" id="7_cqb5n"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_npdnn"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -215,68 +216,14 @@ text = "ACCOUNT_POPUP_UNFRIEND_BUTTON"
 autowrap_mode = 3
 icon_alignment = 1
 
-[node name="UnfriendPopup" type="MarginContainer" parent="Background" unique_id=361426179]
+[node name="UnfriendPopup" parent="Background" unique_id=1121249608 instance=ExtResource("7_cqb5n")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 100
-theme_override_constants/margin_top = 500
-theme_override_constants/margin_right = 100
-theme_override_constants/margin_bottom = 500
-
-[node name="Panel" type="Panel" parent="Background/UnfriendPopup" unique_id=1304776263]
-layout_mode = 2
-theme = ExtResource("1_mpaho")
-
-[node name="MarginContainer" type="MarginContainer" parent="Background/UnfriendPopup/Panel" unique_id=326465448]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Background/UnfriendPopup/Panel/MarginContainer" unique_id=1519473791]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer" unique_id=262559196]
-custom_minimum_size = Vector2(100, 100)
-layout_mode = 2
-size_flags_vertical = 3
-theme = ExtResource("1_mpaho")
-theme_override_font_sizes/font_size = 70
-text = "ACCOUNT_POPUP_UNFRIEND_CONFIRM_MESSAGE"
-autowrap_mode = 3
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer" unique_id=1745829710]
-layout_mode = 2
-theme_override_constants/separation = 70
-
-[node name="YesButton" type="Button" parent="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1697482307]
-custom_minimum_size = Vector2(0, 100)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_mpaho")
-text = "COMMON_YES"
-
-[node name="NoButton" type="Button" parent="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=955623822]
-custom_minimum_size = Vector2(0, 100)
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_mpaho")
-text = "COMMON_NO"
+pop_up_message = "ACCOUNT_POPUP_UNFRIEND_CONFIRM_MESSAGE"
 
 [connection signal="pressed" from="Background/MarginContainer/VBoxContainer/HBoxContainer/AccountBackButton" to="." method="_on_account_back_button_pressed"]
 [connection signal="pressed" from="Background/MarginContainer/VBoxContainer/HBoxContainer/InviteToDuelButton" to="." method="_on_invite_to_duel_button_pressed"]
 [connection signal="pressed" from="Background/MarginContainer/VBoxContainer/HBoxContainer/UnfriedButon" to="." method="_on_unfried_buton_pressed"]
-[connection signal="pressed" from="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer/HBoxContainer/YesButton" to="." method="_on_yes_button_pressed"]
-[connection signal="pressed" from="Background/UnfriendPopup/Panel/MarginContainer/VBoxContainer/HBoxContainer/NoButton" to="." method="_on_no_button_pressed"]
+[connection signal="no_pressed" from="Background/UnfriendPopup" to="." method="_on_no_pressed"]
+[connection signal="yes_pressed" from="Background/UnfriendPopup" to="." method="_on_yes_pressed"]

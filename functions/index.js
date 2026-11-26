@@ -77,7 +77,7 @@ function updateCategoryAnswerStats(profiles, match, players) {
 
 // Applies a finished match to both profiles and marks the match finished and processed atomically.
 // `match.players[i]` is the username of `match.participant_uids[i]`.
-async function processMatchStatistics(db, matchId, callerUid) {
+async function processMatchStatistics(db, matchId, callerUid, forfeit = false) {
   const matchRef = db.collection("matches").doc(matchId);
 
   return db.runTransaction(async (transaction) => {
@@ -104,6 +104,9 @@ async function processMatchStatistics(db, matchId, callerUid) {
     if (match.stats_processed === true) {
       return { processed: false, already_processed: true };
     }
+    if (forfeit && match.status !== "active") {
+      return { processed: false, already_processed: false, already_finished: true };
+    }
 
     const refs = uids.map((uid) => db.collection("users").doc(uid));
     const friendshipRef = db.collection("friendships").doc([...uids].sort().join("_"));
@@ -114,6 +117,9 @@ async function processMatchStatistics(db, matchId, callerUid) {
     ]);
     if (!profile1Snapshot.exists || !profile2Snapshot.exists) {
       throw new StatisticsError(404, "A participant profile was not found.");
+    }
+    if (profile1Snapshot.data().username !== players[0] || profile2Snapshot.data().username !== players[1]) {
+      throw new StatisticsError(400, "Match participants do not match their profiles.");
     }
 
     const profiles = [
@@ -128,8 +134,8 @@ async function processMatchStatistics(db, matchId, callerUid) {
 
     const score1 = countCorrectAnswers(match, players[0]);
     const score2 = countCorrectAnswers(match, players[1]);
-    if (score1 !== score2) {
-      const winnerIndex = score1 > score2 ? 0 : 1;
+    if (forfeit || score1 !== score2) {
+      const winnerIndex = forfeit ? 1 - uids.indexOf(callerUid) : (score1 > score2 ? 0 : 1);
       const loserIndex = 1 - winnerIndex;
       const winner = profiles[winnerIndex];
       const loser = profiles[loserIndex];
@@ -146,7 +152,11 @@ async function processMatchStatistics(db, matchId, callerUid) {
 
     transaction.update(refs[0], profiles[0]);
     transaction.update(refs[1], profiles[1]);
-    transaction.update(matchRef, { status: "finished", stats_processed: true });
+    const outcome = { status: "finished", stats_processed: true };
+    if (forfeit) {
+      outcome.forfeited_by = players[uids.indexOf(callerUid)];
+    }
+    transaction.update(matchRef, outcome);
     return { processed: true, already_processed: false };
   });
 }
@@ -236,6 +246,27 @@ exports.processMatchStatistics = onRequest(async (request, response) => {
     }
     console.error(error);
     response.status(500).json({ error: "Statistics processing failed." });
+  }
+});
+
+exports.forfeitMatch = onRequest(async (request, response) => {
+  try {
+    if (request.method !== "POST") {
+      throw new StatisticsError(405, "Use POST.");
+    }
+    const callerUid = await authenticate(request);
+    const matchId = request.body?.match_id;
+    if (typeof matchId !== "string" || matchId === "" || matchId.includes("/")) {
+      throw new StatisticsError(400, "A valid match_id is required.");
+    }
+    response.status(200).json(await processMatchStatistics(getFirestore(), matchId, callerUid, true));
+  } catch (error) {
+    if (error instanceof StatisticsError) {
+      response.status(error.status).json({ error: error.message });
+      return;
+    }
+    console.error(error);
+    response.status(500).json({ error: "Match forfeiture failed." });
   }
 });
 

@@ -10,18 +10,29 @@ extends Control
 ## Color to apply to notifications button when unread notifications exist
 @export var notification_indicator_color: Color = Color(1.0, 0.8, 0.0)  # Yellow
 
+signal initial_load_finished
+
 ## Reference to the container holding page content
 @onready var page_clip_container: PageClipContainer = %PageClipContainer
 @onready var navigation_bar: PanelContainer = %NavigationBar
 @onready var notifications_button: TextureButton = %NotificationsButton
 @onready var notifications_popup: NotificationsPopUp = %NotificationsPopUp
 @onready var page_name: Label = %PageName
+@onready var pages_container: HBoxContainer = %PagesContainer
 
 ## Current page tracking
 var current_page: int = 0
+var initial_load_done: bool = false
+var _preparing_startup: bool = false
+
+
+func prepare_for_startup() -> void:
+    _preparing_startup = true
 
 
 func _ready() -> void:
+    if _preparing_startup:
+        page_clip_container.set_process_input(false)
     if not LocalCache.session_restore_done:
         await LocalCache.session_restore_finished
 
@@ -40,11 +51,23 @@ func _ready() -> void:
         await page_clip_container.initialized
     current_page = Utils.last_lobby_page
     page_clip_container.current_page = current_page
-    page_clip_container.animate_to_page(current_page)
-    _update_page_indicator(current_page)
+    page_clip_container.animate_to_page(current_page, not _preparing_startup)
+    _update_page_indicator(current_page, not _preparing_startup)
     _update_page_name(current_page)
 
     await notifications_popup.refresh_email_reminder()
+
+    for page_name_to_load: String in ["ChallengePage", "FriendlyBattlePage", "SocialsPage"]:
+        var page = pages_container.get_node(page_name_to_load)
+        if not page.initial_load_done:
+            await page.initial_load_finished
+    initial_load_done = true
+    initial_load_finished.emit()
+
+
+func finish_startup() -> void:
+    page_clip_container.set_process_input(true)
+    _preparing_startup = false
 
 
 func _on_page_clip_container_swipe_requested(target_page: int) -> void:
@@ -56,8 +79,8 @@ func _on_page_clip_container_swipe_requested(target_page: int) -> void:
 
 
 ## Update bottom navigation buttons to reflect current page
-func _update_page_indicator(page_index: int) -> void:
-    navigation_bar.set_active_button(page_index)
+func _update_page_indicator(page_index: int, animated: bool = true) -> void:
+    navigation_bar.set_active_button(page_index, animated)
 
 
 ## Handle NavigationBar page change

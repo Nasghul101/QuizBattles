@@ -3811,11 +3811,11 @@
       "type": "multiple",
       "difficulty": "easy",
       "question": "Wie heißt ein Song von Tears for Fears?",
-      "correct_answer": "Schrei",
+      "correct_answer": "Shout",
       "incorrect_answers": [
-        "Schrei",
+        "Scream",
         "Yell",
-        "Schriechen"
+        "Shriek"
       ]
     },
     {

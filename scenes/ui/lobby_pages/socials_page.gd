@@ -1,6 +1,8 @@
 # uid://bv8ekus16f4oy
 extends Control
 
+signal initial_load_finished
+
 @onready var friend_display: VBoxContainer = %FriendDisplayContainer
 @onready var bg_texture: TextureRect = %BGTexture
 @onready var add_friends_popup: MarginContainer = %AddFriendsPopup
@@ -21,6 +23,8 @@ var category_colors: Dictionary = {}
 # Selection state for friend requests
 var selected_username: String = ""
 var selected_button: Button = null
+var initial_load_done: bool = false
+var _initial_refresh_again: bool = false
 
 
 func _ready() -> void:
@@ -32,7 +36,7 @@ func _ready() -> void:
     
     # Connect to notification actions for friend list updates
     GlobalSignalBus.notification_action_taken.connect(_on_friendship_changed)
-    GlobalSignalBus.friends_changed.connect(_populate_friends_list)
+    GlobalSignalBus.friends_changed.connect(_request_friends_refresh)
     
     # Refresh friend list when account popup removes a friend
     account_popup.friend_removed.connect(_populate_friends_list)
@@ -43,8 +47,25 @@ func _ready() -> void:
     # Disable send friend request button initially
     send_friend_request_button.disabled = true
     
+    # Wait for LiveUpdateService to complete baseline poll before loading friends
+    if not LiveUpdateService._baseline_ready:
+        await LiveUpdateService.baseline_data_ready
+    
     # Populate friends list on startup
-    await _populate_friends_list()
+    while true:
+        _initial_refresh_again = false
+        await _populate_friends_list()
+        if not _initial_refresh_again:
+            break
+    initial_load_done = true
+    initial_load_finished.emit()
+
+
+func _request_friends_refresh() -> void:
+    if not initial_load_done:
+        _initial_refresh_again = true
+    else:
+        _populate_friends_list()
 
 
 ## Populate the friends list with friend display components showing statistics
@@ -173,7 +194,7 @@ func _get_category_color(category_name: String, default_color: Color) -> Color:
 ## Repopulates the friend list when a friend request is accepted.
 func _on_friendship_changed(_notification_data: Dictionary, action: String) -> void:
     if action == "accept":
-        await _populate_friends_list()
+        _request_friends_refresh()
 
 
 ## Handle name input text changed for search-as-you-type functionality.

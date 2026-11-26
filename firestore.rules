@@ -82,7 +82,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar_path'])
         && request.resource.data.avatar_path is string;
 
-      allow delete: if false;
+      allow delete: if ownsUser(userId);
     }
 
     match /usernames/{normalizedUsername} {
@@ -193,12 +193,19 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.resource.data.participant_uids[0]))
         && exists(/databases/$(database)/documents/users/$(request.resource.data.participant_uids[1]))
         && request.resource.data.stats_processed == false
+        && !('forfeited_by' in request.resource.data)
         && request.resource.data.get('mode', 'friend') != 'random';
 
       allow update: if isMatchParticipant(resource.data)
         && request.resource.data.match_id == matchId
         && request.resource.data.participant_uids == resource.data.participant_uids
-        && request.resource.data.stats_processed == resource.data.stats_processed;
+        && request.resource.data.get('players', []) == resource.data.get('players', [])
+        && request.resource.data.stats_processed == resource.data.stats_processed
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['forfeited_by'])
+        && (resource.data.get('status', '') != 'finished'
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dismissed_by'])
+            && request.resource.data.get('dismissed_by', []) is list
+            && request.resource.data.get('dismissed_by', []).hasAll(resource.data.get('dismissed_by', []))));
 
       allow delete: if isMatchParticipant(resource.data);
     }

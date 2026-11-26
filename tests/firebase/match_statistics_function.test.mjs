@@ -9,6 +9,7 @@ const authHost = process.env.AUTH_EMULATOR_HOST || "127.0.0.1:9099";
 const functionsHost = process.env.FUNCTIONS_EMULATOR_HOST || "127.0.0.1:5001";
 const authUrl = `http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`;
 const functionUrl = `http://${functionsHost}/${projectId}/us-central1/processMatchStatistics`;
+const forfeitUrl = `http://${functionsHost}/${projectId}/us-central1/forfeitMatch`;
 
 initializeApp({ projectId });
 const db = getFirestore();
@@ -28,8 +29,8 @@ async function signUp(label) {
   return { uid: body.localId, token: body.idToken };
 }
 
-function callFunction(body, token) {
-  return fetch(functionUrl, {
+function callFunction(body, token, url = functionUrl) {
+  return fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -213,4 +214,90 @@ test("concurrent requests process statistics once", async () => {
   const profile = (await db.doc(`users/${second.uid}`).get()).data();
   assert.equal(profile.total_games, 1);
   assert.equal(profile.wins, 1);
+});
+
+test("forfeiting awards the opponent a win even when the forfeiting player leads or is tied", async () => {
+  for (const [label, scores] of [["lead", [[true, true], [false]]], ["tie", [[], []]]]) {
+    const first = await signUp(`forfeit-${label}-a`);
+    const second = await signUp(`forfeit-${label}-b`);
+    const id = `match-forfeit-${label}`;
+    await seedMatch(id, ["ForfeitA", "ForfeitB"], [first.uid, second.uid], [
+      { category: "History", results: scores },
+      { category: "", results: [[], []] }
+    ], { friends: true });
+    await db.doc(`users/${first.uid}`).update({ current_streak: 3 });
+    const original = (await db.doc(`matches/${id}`).get()).data();
+
+    const response = await callFunction({ match_id: id }, first.token, forfeitUrl);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { processed: true, already_processed: false });
+    const match = (await db.doc(`matches/${id}`).get()).data();
+    assert.equal(match.forfeited_by, "ForfeitA");
+    assert.equal(match.status, "finished");
+    assert.equal(match.stats_processed, true);
+    assert.deepEqual(match.rounds_data, original.rounds_data);
+    const loser = (await db.doc(`users/${first.uid}`).get()).data();
+    const winner = (await db.doc(`users/${second.uid}`).get()).data();
+    assert.equal(loser.losses, 1);
+    assert.equal(loser.current_streak, 0);
+    assert.equal(loser.total_games, 1);
+    assert.equal(winner.wins, 1);
+    assert.equal(winner.current_streak, 1);
+    assert.equal(winner.total_games, 1);
+    assert.deepEqual(winner.friend_wins, { ForfeitA: 1 });
+    assert.deepEqual(loser.category_stats, scores[0].length
+      ? { History: { correct_answers: 2, total_answers: 2 } } : {});
+    assert.deepEqual(winner.category_stats, scores[1].length
+      ? { History: { correct_answers: 0, total_answers: 1 } } : {});
+
+    const retry = await callFunction({ match_id: id }, second.token, forfeitUrl);
+    assert.deepEqual(await retry.json(), { processed: false, already_processed: true });
+    assert.equal((await db.doc(`users/${second.uid}`).get()).data().wins, 1);
+  }
+});
+
+test("forfeit rejects unauthorized callers and leaves no partial result on failure", async () => {
+  const first = await signUp("forfeit-auth-a");
+  const second = await signUp("forfeit-auth-b");
+  const outsider = await signUp("forfeit-auth-outsider");
+  const id = "match-forfeit-auth";
+  await seedMatch(id, ["AuthA", "AuthB"], [first.uid, second.uid],
+    [{ category: "History", results: [[true], []] }], { friends: false });
+  assert.equal((await callFunction({ match_id: id }, undefined, forfeitUrl)).status, 401);
+  assert.equal((await callFunction({ match_id: id }, outsider.token, forfeitUrl)).status, 403);
+  await db.doc(`users/${second.uid}`).delete();
+  assert.equal((await callFunction({ match_id: id }, first.token, forfeitUrl)).status, 404);
+  const match = (await db.doc(`matches/${id}`).get()).data();
+  assert.equal(match.status, "active");
+  assert.equal(match.stats_processed, false);
+  assert.equal(match.forfeited_by, undefined);
+  assert.equal((await db.doc(`users/${first.uid}`).get()).data().total_games, 0);
+  await db.doc(`users/${second.uid}`).set(emptyProfile(second.uid, "AuthB"));
+  await db.doc(`matches/${id}`).update({ players: ["AuthB", "AuthA"] });
+  assert.equal((await callFunction({ match_id: id }, first.token, forfeitUrl)).status, 400);
+  assert.equal((await db.doc(`users/${first.uid}`).get()).data().total_games, 0);
+  await db.doc(`matches/${id}`).update({ players: ["AuthA", "AuthB"] });
+  assert.equal((await callFunction({ match_id: id }, first.token, forfeitUrl)).status, 200);
+});
+
+test("concurrent forfeiture and normal completion commit only one outcome", async () => {
+  const first = await signUp("forfeit-race-a");
+  const second = await signUp("forfeit-race-b");
+  const id = "match-forfeit-race";
+  await seedMatch(id, ["RaceA", "RaceB"], [first.uid, second.uid],
+    [{ category: "History", results: [[true], [false]] }], { friends: false });
+  const responses = await Promise.all([
+    callFunction({ match_id: id }, first.token, forfeitUrl),
+    callFunction({ match_id: id }, second.token)
+  ]);
+  assert.deepEqual(responses.map((response) => response.status), [200, 200]);
+  const bodies = await Promise.all(responses.map((response) => response.json()));
+  assert.equal(bodies.filter((body) => body.processed).length, 1);
+  const match = (await db.doc(`matches/${id}`).get()).data();
+  const a = (await db.doc(`users/${first.uid}`).get()).data();
+  const b = (await db.doc(`users/${second.uid}`).get()).data();
+  assert.equal(a.total_games, 1);
+  assert.equal(b.total_games, 1);
+  assert.equal(a.wins, match.forfeited_by ? 0 : 1);
+  assert.equal(b.wins, match.forfeited_by ? 1 : 0);
 });

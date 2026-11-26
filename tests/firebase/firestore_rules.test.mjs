@@ -178,6 +178,41 @@ test("matches are restricted to participants and clients cannot process statisti
   await assertFails(updateDoc(matchRef, { participant_uids: ["match-a", "match-outsider"] }));
 });
 
+test("forfeiture outcomes cannot be forged or overwritten and can still be dismissed", async () => {
+  await seedUser("forfeit-a", "ForfeitA");
+  await seedUser("forfeit-b", "ForfeitB");
+  const firstDb = authenticatedDb("forfeit-a");
+  const secondDb = authenticatedDb("forfeit-b");
+  const match = {
+    match_id: "forfeit-1",
+    participant_uids: ["forfeit-a", "forfeit-b"],
+    players: ["ForfeitA", "ForfeitB"],
+    status: "active",
+    dismissed_by: [],
+    stats_processed: false,
+    rounds_data: []
+  };
+  const matchRef = doc(firstDb, "matches/forfeit-1");
+  await assertFails(setDoc(matchRef, { ...match, forfeited_by: "ForfeitB" }));
+  await assertSucceeds(setDoc(matchRef, match));
+  await assertFails(updateDoc(matchRef, { forfeited_by: "ForfeitB" }));
+  await assertFails(updateDoc(matchRef, { players: ["ForfeitB", "ForfeitA"] }));
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "matches/forfeit-1"), {
+      status: "finished", stats_processed: true, forfeited_by: "ForfeitA"
+    });
+  });
+  await assertFails(setDoc(matchRef, { ...match, stats_processed: true }));
+  await assertFails(updateDoc(matchRef, { forfeited_by: "ForfeitB" }));
+  await assertFails(updateDoc(matchRef, { rounds_data: [{ category: "Changed" }] }));
+  await assertSucceeds(updateDoc(matchRef, { dismissed_by: ["ForfeitA"] }));
+  await assertFails(updateDoc(doc(secondDb, "matches/forfeit-1"), { dismissed_by: ["ForfeitB"] }));
+  await assertSucceeds(updateDoc(doc(secondDb, "matches/forfeit-1"), {
+    dismissed_by: ["ForfeitA", "ForfeitB"]
+  }));
+  await assertSucceeds(deleteDoc(doc(secondDb, "matches/forfeit-1")));
+});
+
 test("random searches are readable only by their owner and never writable by clients", async () => {
   await seedUser("search-a", "SearchA");
   await seedUser("search-b", "SearchB");

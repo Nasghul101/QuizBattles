@@ -22,6 +22,8 @@ var match_id: String = ""
 var match_data: Dictionary = {}
 var opponent_username: String = ""
 var _initialization_failed: bool = false
+var _forfeit_in_progress: bool = false
+var _dismiss_in_progress: bool = false
 
 # State variables
 var current_round: int = 0  # 0 = idle, 1+ = active round
@@ -44,6 +46,7 @@ var selected_category: String = ""
 @onready var final_name_p2_label: Label = %FinalNameP2
 @onready var final_score_p1_label: Label = %FinalScoreP1
 @onready var final_score_p2_label: Label = %FinalScoreP2
+@onready var give_up_popup: PopUp = %GiveUpPopup
 
 # Scene references
 var result_component_scene: PackedScene = preload("res://scenes/ui/components/result_component.tscn")
@@ -157,6 +160,8 @@ func initialize(params: Dictionary) -> void:
 
 ## Handle PlayButton press - Start category selection
 func _on_play_button_pressed() -> void:
+    if match_data.get("status") != "active":
+        return
     var current_round_idx = match_data.current_round - 1
     var round_data = match_data.rounds_data[current_round_idx]
     
@@ -208,6 +213,8 @@ func _on_category_selected(category_name: String) -> void:
 
 ## Handle questions ready from TriviaQuestionService
 func _on_questions_ready(questions: Array) -> void:
+    if match_data.get("status") != "active":
+        return
     print("[GameplayScreen] Received %d questions from TriviaQuestionService" % questions.size())
     
     # Validate we received questions
@@ -230,7 +237,10 @@ func _on_questions_ready(questions: Array) -> void:
     var saved: Dictionary = await UserDatabase.update_match(match_data)
     if not saved.get("success", false):
         push_error("Could not save selected questions: %s" % saved.get("message", "Unknown error"))
-        play_button.disabled = false
+        if not await _reload_finished_match():
+            play_button.disabled = false
+        return
+    if match_data.get("status") != "active":
         return
     
     # Hide category popup
@@ -307,16 +317,10 @@ func _handle_round_completion() -> void:
             var statistics: Dictionary = await UserDatabase.update_player_statistics(match_data)
             if not statistics.get("success", false):
                 push_error("Could not update match statistics: %s" % statistics.get("message", "Unknown error"))
+                await _reload_finished_match()
                 return
-            
-            # Set status to finished and show popup
-            match_data.status = "finished"
-            var finished: Dictionary = await UserDatabase.update_match(match_data)
-            if not finished.get("success", false):
-                push_error("Could not finish match: %s" % finished.get("message", "Unknown error"))
-                return
-            _update_score_labels()
-            _show_finish_popup()
+            if not await _reload_finished_match():
+                push_error("Could not load the completed match %s" % match_id)
             return
     
     else:
@@ -327,6 +331,7 @@ func _handle_round_completion() -> void:
     var saved: Dictionary = await UserDatabase.update_match(match_data)
     if not saved.get("success", false):
         push_error("Could not save match progress: %s" % saved.get("message", "Unknown error"))
+        await _reload_finished_match()
         return
     
     # Update play button state
@@ -335,6 +340,9 @@ func _handle_round_completion() -> void:
 
 ## Update play button enabled/disabled state based on turn
 func _update_play_button_state() -> void:
+    if match_data.get("status") == "finished":
+        play_button.disabled = true
+        return
     # Check if it's my turn
     var is_my_turn = (match_data.current_turn == UserDatabase.current_user.username)
     
@@ -437,7 +445,14 @@ func _show_finish_popup() -> void:
     var my_username = UserDatabase.current_user.username
     var winner_text = ""
     
-    if p1_score > p2_score:
+    var forfeited_by: String = str(match_data.get("forfeited_by", ""))
+    if not forfeited_by.is_empty():
+        if forfeited_by != my_username and forfeited_by != opponent_username:
+            push_error("Invalid forfeiting participant in match %s" % match_id)
+            return
+        var winner: String = opponent_username if forfeited_by == my_username else my_username
+        winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % winner
+    elif p1_score > p2_score:
         winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % my_username
     elif p2_score > p1_score:
         winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % opponent_username
@@ -445,38 +460,93 @@ func _show_finish_popup() -> void:
         winner_text = tr("COMMON_DRAW_LABEL")
     
     winner_display.text = winner_text
+    play_button.disabled = true
     finish_game_popup.visible = true
+
+
+func _reload_finished_match() -> bool:
+    var latest: Dictionary = await UserDatabase.get_match(match_id)
+    if latest.is_empty() or latest.get("status") != "finished":
+        return false
+
+    match_data = latest
+    give_up_popup.visible = false
+    category_popup.hide_popup()
+    quiz_screen.visible = false
+    for component in result_container.get_children():
+        component.initialize_empty(num_questions)
+    _load_existing_match_state()
+    _update_score_labels()
+    _update_play_button_state()
+    _show_finish_popup()
+    return true
 
 
 ## Handle finish game button press
 func _on_finish_game_button_pressed() -> void:
-    var my_username = UserDatabase.current_user.username
-    
-    # Initialize dismissed_by array if it doesn't exist (backward compatibility)
-    if not match_data.has("dismissed_by"):
-        match_data.dismissed_by = []
-    
-    # Add current user to dismissed_by list
-    if my_username not in match_data.dismissed_by:
-        match_data.dismissed_by.append(my_username)
-    
-    # Check if both players have dismissed
-    var all_dismissed = true
-    for player in match_data.players:
-        if player not in match_data.dismissed_by:
-            all_dismissed = false
-            break
-    
-    if all_dismissed:
-        # Both players dismissed - delete the match
-        if not await UserDatabase.delete_match(match_id):
-            push_error("Could not delete completed match %s" % match_id)
+    if _dismiss_in_progress:
+        return
+    _dismiss_in_progress = true
+    var my_username: String = UserDatabase.current_user.username
+
+    for attempt in range(2):
+        var latest: Dictionary = await UserDatabase.get_match(match_id)
+        if latest.is_empty() or latest.get("status") != "finished":
+            push_error("Could not load completed match %s for dismissal" % match_id)
+            _dismiss_in_progress = false
             return
-    else:
-        # Only this player dismissed - update match
-        var saved: Dictionary = await UserDatabase.update_match(match_data)
-        if not saved.get("success", false):
-            push_error("Could not save match dismissal: %s" % saved.get("message", "Unknown error"))
-            return
-    
-    TransitionManager.change_scene("res://scenes/ui/main_lobby_screen.tscn")
+        match_data = latest
+        if not match_data.has("dismissed_by"):
+            match_data.dismissed_by = []
+        if my_username not in match_data.dismissed_by:
+            match_data.dismissed_by.append(my_username)
+
+        var all_dismissed: bool = true
+        for player in match_data.players:
+            if player not in match_data.dismissed_by:
+                all_dismissed = false
+                break
+
+        if all_dismissed:
+            if not await UserDatabase.delete_match(match_id):
+                push_error("Could not delete completed match %s" % match_id)
+                _dismiss_in_progress = false
+                return
+        else:
+            var saved: Dictionary = await UserDatabase.update_match(match_data)
+            if not saved.get("success", false):
+                if attempt == 0:
+                    continue
+                push_error("Could not save match dismissal: %s" % saved.get("message", "Unknown error"))
+                _dismiss_in_progress = false
+                return
+
+        TransitionManager.change_scene("res://scenes/ui/main_lobby_screen.tscn")
+        _dismiss_in_progress = false
+        return
+
+
+func _on_give_up_popup_no_pressed() -> void:
+    if _forfeit_in_progress:
+        return
+    give_up_popup.visible = false
+    give_up_popup.get_node("%PopUpMessageLabel").text = tr("GAMEPLAY_SCREEN_GIVE_UP_POPUP")
+
+
+func _on_give_up_popup_yes_pressed() -> void:
+    if _forfeit_in_progress:
+        return
+    _forfeit_in_progress = true
+    var result: Dictionary = await UserDatabase.forfeit_match(match_data)
+    if result.get("success", false) and await _reload_finished_match():
+        _forfeit_in_progress = false
+        return
+
+    push_error("Could not give up match: %s" % result.get("message", "Could not load the finished match"))
+    give_up_popup.get_node("%PopUpMessageLabel").text = tr("GAMEPLAY_SCREEN_GIVE_UP_FAILED")
+    give_up_popup.visible = true
+    _forfeit_in_progress = false
+
+
+func _on_give_up_button_pressed() -> void:
+    give_up_popup.visible = true

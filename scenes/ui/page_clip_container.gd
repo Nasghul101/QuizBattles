@@ -104,10 +104,13 @@ func _handle_swipe_end(end_pos: Vector2) -> void:
     animate_to_page(target_page)
 
 
-func animate_to_page(page_index: int) -> void:
+func animate_to_page(page_index: int, animated: bool = true) -> void:
     page_index = clampi(page_index, 0, _get_total_pages() - 1)
     var target_x: float = -(page_width + page_separation) * page_index
-    _animate_pages_to(target_x)
+    if animated:
+        _animate_pages_to(target_x)
+    else:
+        pages_container.position.x = target_x
 
 
 func _animate_pages_to(target_x: float) -> void:

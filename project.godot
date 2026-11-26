@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="quizduell"
-run/main_scene="uid://mt4cflygcn3b"
+run/main_scene="uid://7r7bu8e2csjs"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

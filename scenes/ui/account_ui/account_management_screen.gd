@@ -14,12 +14,21 @@ extends Control
 @onready var loss_amount : Label = %LossAmount
 @onready var category_statistics_container : GridContainer = %CategoryStatisticsContainer
 @onready var language_options : OptionButton = %LanguageOptions
+@onready var yes_no_popup: PopUp = %YesNoPopup
+@onready var delete_account_button: Button = %DeleteAccountButton
 
 ## Locale for each LanguageOptions entry, in dropdown order
 const LANGUAGE_LOCALES: PackedStringArray = ["en", "de", "zh_TW"]
 ## Dropdown indices that are separators (non-selectable)
 const SEPARATOR_INDICES: PackedInt32Array = [1, 3]
 
+enum YesNoPopupState {
+    NONE,
+    DELETE_ACCOUNT_CONFIRM,
+    REVERT_CHANGES_CONFIRM,
+}
+
+var current_yes_no_popup_state: int = YesNoPopupState.NONE
 
 ## Initialize the screen with current user's statistics.
 ##
@@ -62,7 +71,8 @@ func _ready() -> void:
     var category_stats: Dictionary = user_data.get("category_stats", {})
     _populate_category_statistics(category_stats)
 
-
+    yes_no_popup.visible = false
+    
 
 ## Populate category statistics components with user data.
 ##
@@ -100,7 +110,7 @@ func _on_back_button_pressed() -> void:
 func _on_log_off_button_pressed() -> void:
     UserDatabase.sign_out()
     LocalCache.forget_session()
-    Utils.navigate_to_scene("main_lobby")
+    Utils.navigate_to_scene("register_login")
 
 
 ## Sync the options popup controls with the currently active settings.
@@ -142,5 +152,49 @@ func _on_language_options_item_selected(index: int) -> void:
 
 ## Reset all options to their defaults (language follows the system language).
 func _on_revert_changes_button_pressed() -> void:
-    Utils.reset_app_locale()
-    _load_options()
+    current_yes_no_popup_state = YesNoPopupState.REVERT_CHANGES_CONFIRM
+    yes_no_popup.pop_up_message = "OPTIONS_POPUP_REVERT_CHANGES_CONFIRM"
+    yes_no_popup.visible = true
+
+
+func _on_delete_account_button_pressed() -> void:
+    current_yes_no_popup_state = YesNoPopupState.DELETE_ACCOUNT_CONFIRM
+    yes_no_popup.pop_up_message = "OPTIONS_POPUP_DELETE_ACCOUNT_CONFIRM"
+    yes_no_popup.visible = true
+
+
+func _on_yes_no_popup_no_pressed() -> void:
+    current_yes_no_popup_state = YesNoPopupState.NONE
+    yes_no_popup.visible = false
+    yes_no_popup.pop_up_message = ""
+
+func _on_yes_no_popup_yes_pressed() -> void:
+    var active_state: int = current_yes_no_popup_state
+    current_yes_no_popup_state = YesNoPopupState.NONE
+    yes_no_popup.visible = false
+    yes_no_popup.pop_up_message = ""
+
+    match active_state:
+        YesNoPopupState.REVERT_CHANGES_CONFIRM:
+            Utils.reset_app_locale()
+            _load_options()
+        YesNoPopupState.DELETE_ACCOUNT_CONFIRM:
+            delete_account_button.disabled = true
+            var result: Dictionary = await UserDatabase.delete_account()
+            if not result.ok:
+                delete_account_button.disabled = false
+                var error_message: String = result.message if not result.message.is_empty() else "Account deletion failed. Please try again."
+                _show_error_dialog(error_message)
+            else:
+                Utils.navigate_to_scene("register_login")
+
+
+## Display an error dialog with the given message.
+##
+## @param message: Error message to display to the user
+func _show_error_dialog(message: String) -> void:
+    var error_dialog: AcceptDialog = AcceptDialog.new()
+    error_dialog.title = "Error"
+    error_dialog.dialog_text = message
+    add_child(error_dialog)
+    error_dialog.popup_centered_ratio(0.8)

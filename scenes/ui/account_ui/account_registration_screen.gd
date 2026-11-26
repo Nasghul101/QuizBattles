@@ -78,7 +78,7 @@ func _update_button_state() -> void:
 
 
 func _on_back_button_pressed() -> void:
-    Utils.navigate_to_scene("main_lobby")
+    Utils.navigate_to_scene("register_login")
 
 ## Handle Create Account button press
 func _on_create_account_button_pressed() -> void:

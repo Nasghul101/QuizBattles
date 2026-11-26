@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d8wk5tbdsgyf" path="res://assets/ui/NavBar_BG_BorderOnly.png" id="2_uy858"]
 [ext_resource type="Texture2D" uid="uid://6qloajqsnmxr" path="res://resources/icon_vs.tres" id="3_7jnie"]
 [ext_resource type="Texture2D" uid="uid://b7rrsuj7t8hdq" path="res://resources/icon_friends.tres" id="4_3n4hc"]
+[ext_resource type="Texture2D" uid="uid://ksdxtpqweors" path="res://resources/icon_challenge.tres" id="4_k2nju"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mjgia"]
 bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
@@ -52,6 +53,9 @@ grow_vertical = 2
 [node name="ChallengeButton" parent="BG/HBoxContainer" unique_id=126928124 instance=ExtResource("2_mjgia")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="TextureRect" parent="BG/HBoxContainer/ChallengeButton/MarginContainer" parent_id_path=PackedInt32Array(126928124, 1749982375) index="0" unique_id=337857074]
+texture = ExtResource("4_k2nju")
 
 [node name="MarginContainer" type="MarginContainer" parent="BG/HBoxContainer" unique_id=1715162216]
 custom_minimum_size = Vector2(8, 0)
