@@ -111,6 +111,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxFlat_ks5sr")
 placeholder_text = "COMMON_PASSWORD_PLACEHOLDER"
+secret = true
 
 [node name="ForgotPasswordButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1918449097]
 custom_minimum_size = Vector2(0, 120)
@@ -121,7 +122,7 @@ text = "REGISTER_LOGIN_FORGOT_PASSWORD"
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1088984614]
 layout_mode = 2
 size_flags_vertical = 10
-theme_override_constants/separation = -95
+theme_override_constants/separation = -138
 
 [node name="LogInButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1956159644]
 unique_name_in_owner = true
@@ -151,7 +152,7 @@ theme_override_constants/margin_top = 65
 theme_override_constants/margin_bottom = 65
 
 [node name="NewAccountButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer/MarginContainer2" unique_id=1466593513]
-custom_minimum_size = Vector2(150, 150)
+custom_minimum_size = Vector2(180, 150)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_0rvq1")
 autowrap_mode = 3

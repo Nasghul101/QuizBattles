@@ -74,6 +74,10 @@ func _ready() -> void:
     # Connect TriviaQuestionService signals
     TriviaQuestionService.questions_ready.connect(_on_questions_ready)
     
+    # Connect to network status monitoring
+    if NetworkStatusMonitor:
+        NetworkStatusMonitor.connection_state_changed.connect(_on_connection_state_changed)
+    
     # Connect FinishGameButton
     finish_game_button.pressed.connect(_on_finish_game_button_pressed)
     
@@ -269,6 +273,20 @@ func _on_question_answered(was_correct: bool, player_answer: String) -> void:
         "was_correct": was_correct,
         "player_answer": player_answer
     })
+    
+    # Queue answer to offline queue if offline
+    if OfflineAnswerQueue and not NetworkStatusMonitor.is_connected:
+        var answer_index = fetched_questions[current_question_index]["incorrect_answers"].find(player_answer)
+        if answer_index == -1:
+            answer_index = 4  # Sentinel for correct answer
+        
+        OfflineAnswerQueue.queue_answer(
+            match_id,
+            current_round,
+            current_question_index,
+            answer_index,
+            UserDatabase.current_user.uid
+        )
 
 
 ## Handle next question requested
@@ -550,3 +568,12 @@ func _on_give_up_popup_yes_pressed() -> void:
 
 func _on_give_up_button_pressed() -> void:
     give_up_popup.visible = true
+
+
+## Handle connection state changes during gameplay
+func _on_connection_state_changed(is_connected: bool) -> void:
+	if is_connected:
+		# Attempt to sync any pending answers when connection is restored
+		if OfflineAnswerQueue and not OfflineAnswerQueue._queue.is_empty():
+			OfflineAnswerQueue.retry_all()
+	# If offline, continue allowing gameplay - questions are pre-cached

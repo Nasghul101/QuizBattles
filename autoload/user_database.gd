@@ -1129,6 +1129,43 @@ func update_match(match_data: Dictionary) -> Dictionary:
     return {"success": true}
 
 
+## Apply queued answers from offline mode to a match in Firestore.
+## Answers submitted while offline are merged into the match state and persisted.
+## @param match_id: The match to apply answers to
+## @param answers_array: Array of answer objects from offline queue
+## @return {success: bool, message?: String, error_code?: String}
+func apply_queued_answers(match_id: String, answers_array: Array) -> Dictionary:
+    if not is_signed_in():
+        return _fail("NOT_SIGNED_IN", "No user is currently signed in")
+    if match_id.is_empty() or answers_array.is_empty():
+        return _fail("INVALID_INPUT", "Match ID and answers array cannot be empty")
+
+    # Fetch current match state
+    var res: Dictionary = await _fs_get("matches", match_id)
+    if not res.ok:
+        return _backend_fail(res)
+    
+    var match_data: Dictionary = res.data
+    if match_data.is_empty():
+        return _fail("MATCH_NOT_FOUND", "Match with ID %s not found" % match_id)
+
+    # Ensure pending_sync_answers array exists
+    if not match_data.has("pending_sync_answers"):
+        match_data["pending_sync_answers"] = []
+
+    # Merge offline answers into the match state
+    for answer: Dictionary in answers_array:
+        if answer.has("round") and answer.has("question_index") and answer.has("answer_index"):
+            match_data.pending_sync_answers.append(answer)
+
+    # Persist the updated match back to Firestore
+    res = await _fs_set("matches", match_id, match_data)
+    if not res.ok:
+        return _backend_fail(res)
+    
+    return {"success": true}
+
+
 ## Give up an active match; the backend derives the forfeiting participant.
 func forfeit_match(match_data: Dictionary) -> Dictionary:
     if not is_signed_in():

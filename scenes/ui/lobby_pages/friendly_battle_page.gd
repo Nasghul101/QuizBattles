@@ -147,3 +147,11 @@ func _on_button_pressed(match_id: String) -> void:
     
     var params = {"match_id": match_id}
     TransitionManager.change_scene("res://scenes/ui/gameplay_screen.tscn", params)
+
+
+## Set offline mode: disable game-start buttons when no internet
+func set_offline_mode(offline: bool) -> void:
+    for child in friend_list_l.get_children():
+        child.disabled = offline
+    for child in friend_list_r.get_children():
+        child.disabled = offline

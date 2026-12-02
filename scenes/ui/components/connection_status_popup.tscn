@@ -1,0 +1,113 @@
+[gd_scene format=3 uid="uid://d4f8ckc2n2hf4"]
+
+[ext_resource type="Theme" uid="uid://cxninrmdvbey6" path="res://Styles/BasicTheme.tres" id="1_dbofr"]
+[ext_resource type="Script" uid="uid://c2rr42dvrh5t" path="res://scenes/ui/components/connection_status_popup.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="2_animation"]
+[ext_resource type="Script" uid="uid://bttgnk3bb2a8i" path="res://addons/font_auto_size_labels/auto_size_label.gd" id="3_autolabel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_connection"]
+bg_color = Color(0.2, 0.08, 0.08, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1.0, 0.4, 0.4, 1)
+
+[node name="ConnectionStatusPopup" type="MarginContainer" unique_id=1121249608 node_paths=PackedStringArray("pop_up_background")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 400
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+script = ExtResource("1_script")
+pop_up_background = NodePath("PopUpBackground")
+
+[node name="Animation_Component" type="Node" parent="." unique_id=1654278657]
+script = ExtResource("2_animation")
+visible_animation = true
+visible_anim_time = 0.5
+visible_scale = Vector2(0, 0)
+metadata/_custom_type_script = "uid://bjq3n5yrdthqi"
+
+[node name="PopUpBackground" type="Panel" parent="." unique_id=1517980069]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("1_dbofr")
+theme_override_styles/panel = SubResource("StyleBoxFlat_connection")
+
+[node name="MarginContainer" type="MarginContainer" parent="PopUpBackground" unique_id=564739160]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PopUpBackground/MarginContainer" unique_id=239243381]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="StatusLabel" type="Label" parent="PopUpBackground/MarginContainer/VBoxContainer" unique_id=1121249609]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme = ExtResource("1_dbofr")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 48
+text = "No internet connection"
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("3_autolabel")
+_max_size = 48
+_outline_ratio = 0.0
+_current_font_size = 48
+_editor_defaults_set = true
+metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
+
+[node name="SyncStatusLabel" type="Label" parent="PopUpBackground/MarginContainer/VBoxContainer" unique_id=1121249610]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme = ExtResource("1_dbofr")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 36
+text = ""
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("3_autolabel")
+_max_size = 36
+_outline_ratio = 0.0
+_current_font_size = 36
+_editor_defaults_set = true
+metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PopUpBackground/MarginContainer/VBoxContainer" unique_id=94971393]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="RetryButton" type="Button" parent="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer" unique_id=152721303]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_dbofr")
+theme_override_font_sizes/font_size = 48
+text = "Retry"
+
+[node name="DismissButton" type="Button" parent="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer" unique_id=354519974]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_dbofr")
+theme_override_font_sizes/font_size = 48
+text = "Dismiss"
+
+[connection signal="pressed" from="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="PopUpBackground/MarginContainer/VBoxContainer/HBoxContainer/DismissButton" to="." method="_on_dismiss_button_pressed"]

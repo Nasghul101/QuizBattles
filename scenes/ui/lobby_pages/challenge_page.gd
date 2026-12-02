@@ -106,6 +106,7 @@ func _on_search_card_pressed() -> void:
     var result: Dictionary = await UserDatabase.find_random_opponent()
     if not result.success:
         push_warning("Random opponent search failed: %s" % result.get("message", ""))
+        ToastFeedback.show_action("TOAST_MATCHMAKING_FAILED")
     _refresh()
 
 
@@ -116,3 +117,10 @@ func _on_match_card_pressed(match_id: String) -> void:
         _refresh()
         return
     TransitionManager.change_scene(GAMEPLAY_SCENE, {"match_id": match_id})
+
+
+## Set offline mode: disable game-start buttons when no internet
+func set_offline_mode(offline: bool) -> void:
+    search_card.disabled = offline
+    for card: Control in _match_cards.values():
+        card.disabled = offline

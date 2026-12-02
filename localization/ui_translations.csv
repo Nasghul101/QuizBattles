@@ -102,3 +102,16 @@ CHALLENGE_SCREEN_OPPONENT_TURN,Opponent's turn,Gegner ist am Zug,對手的回合
 CHALLENGE_SCREEN_YOUR_TURN,Your turn,Du bist am Zug,你的回合
 CHALLENGE_SCREEN_MATCH_FINISHED,Match finished,Spiel beendet,對戰已結束
 CHALLENGE_SCREEN_MORE_GAMEMODES,More Game Modes coming soon,Weitere Spielmodi folgen in Kürze,更多遊戲模式即將推出
+TOAST_LOGIN_SUCCESS,Signed in successfully.,Erfolgreich angemeldet.,登入成功。
+TOAST_LOGIN_FAILED,Sign-in failed. Please try again.,Anmeldung fehlgeschlagen. Bitte versuche es erneut.,登入失敗，請再試一次。
+TOAST_REGISTRATION_SUCCESS,Account created and signed in.,Konto erstellt und angemeldet.,帳號已建立並登入。
+TOAST_REGISTRATION_FAILED,Account creation failed. Please try again.,Kontoerstellung fehlgeschlagen. Bitte versuche es erneut.,帳號建立失敗，請再試一次。
+TOAST_REGISTRATION_SIGN_IN_FAILED,Account created but sign-in failed.,Konto erstellt aber Anmeldung fehlgeschlagen.,帳號已建立，但登入失敗。
+TOAST_PASSWORD_MISMATCH,Passwords do not match.,Die Passwörter stimmen nicht überein.,密碼不一致。
+TOAST_CONNECTION_OFFLINE,Network connection lost.,Netzwerkverbindung verloren.,網路連線已中斷。
+TOAST_CONNECTION_ONLINE,Network connection restored.,Netzwerkverbindung wiederhergestellt.,網路連線已恢復。
+TOAST_SYNC_FAILED,Answers could not sync. Retrying.,Antworten konnten nicht synchronisiert werden. Neuer Versuch folgt.,答案無法同步，將再次嘗試。
+TOAST_SYNC_COMPLETE,Queued answers synced.,Ausstehende Antworten synchronisiert.,待同步的答案已完成同步。
+TOAST_MATCHMAKING_FAILED,Opponent search failed. Please try again.,Gegnersuche fehlgeschlagen. Bitte versuche es erneut.,尋找對手失敗，請再試一次。
+TOAST_FRIEND_REQUEST_SENT,Friend request sent.,Freundschaftsanfrage gesendet.,好友邀請已送出。
+TOAST_FRIEND_REQUEST_FAILED,Friend request failed. Please try again.,Freundschaftsanfrage fehlgeschlagen. Bitte versuche es erneut.,好友邀請失敗，請再試一次。

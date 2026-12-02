@@ -69,12 +69,14 @@ func _on_log_in_button_pressed() -> void:
     if result.get("success", false):
         if not LocalCache.remember_session():
             push_error("Login succeeded, but the session could not be saved on this device")
+        ToastFeedback.show_action("TOAST_LOGIN_SUCCESS")
         Utils.navigate_to_scene("account_management", "main_lobby")
     else:
         push_warning("Sign-in failed (%s): %s" % [
             result.get("error_code", "UNKNOWN"),
             result.get("message", "No error details returned")
         ])
+        ToastFeedback.show_action("TOAST_LOGIN_FAILED")
         _login_failed = true
         _update_button_state()
 

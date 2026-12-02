@@ -93,6 +93,7 @@ func _on_create_account_button_pressed() -> void:
     # Validate password match
     if password != password_confirm_text:
         print("ERROR: Passwords do not match")
+        ToastFeedback.show_action("TOAST_PASSWORD_MISMATCH")
         return
     
     # Attempt to create user account
@@ -115,18 +116,21 @@ func _on_create_account_button_pressed() -> void:
 
         var sign_in_result: Dictionary = await UserDatabase.sign_in(email, password)
         if sign_in_result.get("success", false):
+            ToastFeedback.show_action("TOAST_REGISTRATION_SUCCESS")
             _finish_registration()
         else:
             push_error("Account created, but sign-in failed (%s): %s" % [
                 sign_in_result.get("error_code", "UNKNOWN"),
                 sign_in_result.get("message", "No error details returned")
             ])
+            ToastFeedback.show_action("TOAST_REGISTRATION_SIGN_IN_FAILED")
             Utils.navigate_to_scene("register_login")
     else:
         push_warning("Account creation failed (%s): %s" % [
             result.get("error_code", "UNKNOWN"),
             result.get("message", "No error details returned")
         ])
+        ToastFeedback.show_action("TOAST_REGISTRATION_FAILED")
         
         # If duplicate username error, set flag and disable button
         if result.get("error_code") == "USERNAME_EXISTS":
@@ -161,17 +165,20 @@ func _on_google_sign_in_button_pressed() -> void:
             google.id_token, google.get("display_name", ""), google.get("email", "")
         )
         if result.get("success", false):
+            ToastFeedback.show_action("TOAST_LOGIN_SUCCESS")
             _finish_registration()
         else:
             push_warning("Google registration failed (%s): %s" % [
                 result.get("error_code", "UNKNOWN"),
                 result.get("message", "No error details returned")
             ])
+            ToastFeedback.show_action("TOAST_LOGIN_FAILED")
     else:
         push_warning("Google sign-in failed (%s): %s" % [
             google.get("error_code", "UNKNOWN"),
             google.get("message", "No error details returned")
         ])
+        ToastFeedback.show_action("TOAST_LOGIN_FAILED")
 
     _creating_account = false
     _update_button_state()

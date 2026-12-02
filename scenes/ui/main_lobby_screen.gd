@@ -19,6 +19,8 @@ signal initial_load_finished
 @onready var notifications_popup: NotificationsPopUp = %NotificationsPopUp
 @onready var page_name: Label = %PageName
 @onready var pages_container: HBoxContainer = %PagesContainer
+## Connection status popup instance
+var _connection_popup: Control = null
 
 ## Current page tracking
 var current_page: int = 0
@@ -35,6 +37,13 @@ func _ready() -> void:
         page_clip_container.set_process_input(false)
     if not LocalCache.session_restore_done:
         await LocalCache.session_restore_finished
+
+    # Connect to network status monitoring
+    if NetworkStatusMonitor:
+        NetworkStatusMonitor.connection_state_changed.connect(_on_connection_state_changed)
+        # Initial state check
+        if not NetworkStatusMonitor.is_connected:
+            _on_connection_state_changed(false)
 
     # The lobby wires the notification sources to the pop-up, which manages the list itself
     notifications_popup.unread_changed.connect(_on_notifications_unread_changed)
@@ -119,3 +128,26 @@ func _on_account_button_pressed() -> void:
 ## Highlight the notifications button while something is unread
 func _on_notifications_unread_changed(has_unread: bool) -> void:
     notifications_button.modulate = notification_indicator_color if has_unread else Color.WHITE
+
+
+## Handle connection state changes
+func _on_connection_state_changed(is_connected: bool) -> void:
+    if is_connected:
+        # Reconnected - hide popup and re-enable buttons
+        if _connection_popup:
+            _connection_popup.hide_popup()
+        _enable_game_start_buttons(true)
+    else:
+        # Lost connection - show popup and disable buttons
+        _enable_game_start_buttons(false)
+        if not _connection_popup:
+            _connection_popup = preload("res://scenes/ui/components/connection_status_popup.tscn").instantiate()
+            add_child(_connection_popup)
+        _connection_popup.show_popup()
+
+
+## Enable or disable game-start buttons based on connection status
+func _enable_game_start_buttons(enable: bool) -> void:
+    for page_node: Control in pages_container.get_children():
+        if page_node.has_method("set_offline_mode"):
+            page_node.set_offline_mode(not enable)

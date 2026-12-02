@@ -121,6 +121,7 @@ theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxFlat_s42hv")
 placeholder_text = "COMMON_PASSWORD_PLACEHOLDER"
 emoji_menu_enabled = false
+secret = true
 
 [node name="PasswordConfirm" type="LineEdit" parent="MarginContainer/VBoxContainer" unique_id=613127506]
 unique_name_in_owner = true
@@ -130,6 +131,7 @@ theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxFlat_pa4p6")
 placeholder_text = "ACCOUNT_REGISTRATION_CONFIRM_PASSWORD_PLACEHOLDER"
 emoji_menu_enabled = false
+secret = true
 
 [node name="EmailInput" type="LineEdit" parent="MarginContainer/VBoxContainer" unique_id=1594644778]
 unique_name_in_owner = true

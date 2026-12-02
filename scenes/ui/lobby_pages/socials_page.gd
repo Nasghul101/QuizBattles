@@ -290,6 +290,7 @@ func _on_send_friend_request_button_pressed() -> void:
     # Check if user is signed in
     if not UserDatabase.is_signed_in():
         push_error("Cannot send friend request: user not signed in")
+        ToastFeedback.show_action("TOAST_FRIEND_REQUEST_FAILED")
         return
     
     # Create notification data for friend request
@@ -310,9 +311,11 @@ func _on_send_friend_request_button_pressed() -> void:
             result.get("error_code", "UNKNOWN"),
             result.get("message", "No error details returned")
         ])
+        ToastFeedback.show_action("TOAST_FRIEND_REQUEST_FAILED")
         return
 
     print("Friend request sent to %s" % selected_username)
+    ToastFeedback.show_action("TOAST_FRIEND_REQUEST_SENT")
     
     # Clear selection and disable button
     if selected_button != null:
@@ -324,3 +327,11 @@ func _on_send_friend_request_button_pressed() -> void:
 func _on_share_button_pressed() -> void:
     # TODO: Implement native share menu integration for mobile
     print("Share button pressed - feature not yet implemented")
+
+
+## Set offline mode: disable game-start buttons when no internet
+func set_offline_mode(offline: bool) -> void:
+    send_friend_request_button.disabled = offline
+    for child in friend_display.get_children():
+        if child is Button:
+            child.disabled = offline

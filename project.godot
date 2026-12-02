@@ -30,6 +30,9 @@ UserDatabase="*res://autoload/user_database.gd"
 LocalCache="*res://autoload/local_cache.gd"
 Utils="*res://autoload/utils.gd"
 LiveUpdateService="*res://autoload/live_update_service.gd"
+ToastFeedback="*res://autoload/toast_feedback.gd"
+NetworkStatusMonitor="*res://autoload/network_status_monitor.gd"
+OfflineAnswerQueue="*res://autoload/offline_answer_queue.gd"
 
 [display]
 
@@ -70,3 +73,7 @@ pointing/emulate_touch_from_mouse=true
 
 locale/translations=PackedStringArray("res://localization/ui_translations.en.translation", "res://localization/ui_translations.de.translation", "res://localization/ui_translations.zh_TW.translation")
 locale/locale_filter=[1, ["en", "de", "zh_TW"]]
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
