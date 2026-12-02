@@ -100,18 +100,18 @@
 
 ## 5. On-Device Verification (Manual — YOU)
 
-- [ ] 5.1 👤 **Verify Firebase Auth works on device.**
+- [x] 5.1 👤 **Verify Firebase Auth works on device.**
   1. Launch QuizBattles on the Android device.
   2. Register a new account with a valid email and password.
   3. Confirm the account appears in the Firebase console → **Authentication → Users**.
   - Verify: registration completes without errors and the user appears in Firebase Auth.
 
-- [ ] 5.2 👤 **Verify Firestore connectivity on device.**
+- [x] 5.2 👤 **Verify Firestore connectivity on device.**
   1. After registering, check the Firebase console → **Firestore → users** collection.
   2. Confirm a user document was created with the correct username and default avatar path.
   - Verify: user document exists in the `users` collection with expected fields.
 
-- [ ] 5.3 👤 **Verify basic gameplay loop on device.**
+- [x] 5.3 👤 **Verify basic gameplay loop on device.**
   1. From the lobby, start a single-player game (no invite needed).
   2. Complete at least one round of questions.
   3. Confirm questions load, answers register, and the result screen appears.
