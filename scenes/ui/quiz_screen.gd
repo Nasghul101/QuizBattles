@@ -42,9 +42,6 @@ signal next_question_requested
 @onready var time_limit_bar: ProgressBar = %TimeLimitBar
 @onready var category_panel: TextureRect = %CategoryPanel
 @onready var question_panel: TextureRect = %QuestionPanel
-@onready var category_glow: NeonGlow = %CategoryGlow
-@onready var question_glow: NeonGlow = %QuestionGlow
-@onready var timer_glow: NeonGlow = %TimerGlow
 
 
 # Internal state
@@ -143,11 +140,6 @@ func load_question(data: Dictionary) -> void:
     time_limit_bar.max_value = time_limit
     time_limit_bar.value = time_limit
 
-    # Staggered entrance of the question elements (no-op at Off, fade at Reduced)
-    var enter_targets: Array = [category_panel, question_panel]
-    enter_targets.append_array(answer_buttons)
-    MotionPresets.enter(enter_targets)
-
 
 ## Handle answer button selection
 ##
@@ -200,14 +192,10 @@ func _on_timer_expired() -> void:
 func _apply_category_color(category: String) -> void:
     var color: Color = Utils.resolve_category_color(category)
     category_label.set_accent_color(color)
-    for button in answer_buttons:
+    for button: TextureButton in answer_buttons:
         set_pulsating_color(button, color)
-        button.set_accent_color(color)
     set_pulsating_color(category_panel, color)
     set_pulsating_color(question_panel, color)
-    category_glow.set_glow_color(color)
-    question_glow.set_glow_color(color)
-    timer_glow.set_glow_color(color)
 
 ## Set the pulsating color on the shader material
 func set_pulsating_color(object: Control,color: Color) -> void:

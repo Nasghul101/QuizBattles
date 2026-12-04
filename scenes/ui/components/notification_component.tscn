@@ -39,9 +39,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 50)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 1
 text = "Notification message text"
-vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=1981823276]
@@ -63,7 +61,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_oswe5")
 text = "COMMON_ACCEPT_BUTTON"
-autowrap_mode = 3
 
 [node name="Deny" type="Button" parent="MarginContainer/VBoxContainer/MarginContainer/ActionButtonsContainer" unique_id=2118414929]
 unique_name_in_owner = true
@@ -72,7 +69,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_oswe5")
 text = "COMMON_DENY_BUTTON"
-autowrap_mode = 3
 
 [connection signal="pressed" from="MarginContainer/VBoxContainer/MarginContainer/ActionButtonsContainer/Accept" to="." method="_on_accept_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/MarginContainer/ActionButtonsContainer/Deny" to="." method="_on_deny_pressed"]

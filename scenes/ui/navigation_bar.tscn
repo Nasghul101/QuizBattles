@@ -8,11 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://6qloajqsnmxr" path="res://resources/icon_vs.tres" id="3_7jnie"]
 [ext_resource type="Texture2D" uid="uid://b7rrsuj7t8hdq" path="res://resources/icon_friends.tres" id="4_3n4hc"]
 [ext_resource type="Texture2D" uid="uid://ksdxtpqweors" path="res://resources/icon_challenge.tres" id="4_k2nju"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="9_neonglow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mjgia"]
 bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
-metadata/_palette_bindings = {"bg_color":["ui","Transparent surface",0]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lpfq8"]
 bg_color = Color(0.9843137, 0.8627451, 0.9529412, 1)
@@ -20,13 +18,11 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
-metadata/_palette_bindings = {"bg_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3n4hc"]
 bg_color = Color(0.49803922, 0.21568628, 0.58431375, 1)
 shadow_color = Color(0.49803922, 0.21568628, 0.58431375, 1)
 shadow_size = 42
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface highlight",1],"shadow_color":["surfaces","Surface highlight",1]}
 
 [node name="NavigationBar" type="PanelContainer" unique_id=1851897156]
 anchors_preset = -1
@@ -120,16 +116,6 @@ unique_name_in_owner = true
 layout_mode = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_3n4hc")
 
-[node name="HighlightGlow" type="ColorRect" parent="BG/HighlightShine"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("9_neonglow")
-radius = 18.0
-chamfer = 14.0
-intensity = 0.9
-
 [node name="Border" type="TextureRect" parent="." unique_id=71382983]
 self_modulate = Color(0.9843137, 0.8627451, 0.9529412, 1)
 layout_mode = 2
@@ -137,16 +123,6 @@ mouse_filter = 2
 texture = ExtResource("2_uy858")
 expand_mode = 5
 stretch_mode = 4
-metadata/_palette_bindings = {"self_modulate":["text","Text primary",1]}
-
-[node name="BorderGlow" type="ColorRect" parent="Border"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("9_neonglow")
-radius = 18.0
-intensity = 0.8
 
 [connection signal="pressed" from="BG/HBoxContainer/ChallengeButton" to="." method="_on_challenge_button_pressed"]
 [connection signal="pressed" from="BG/HBoxContainer/ShopButton" to="." method="_on_shop_button_pressed"]

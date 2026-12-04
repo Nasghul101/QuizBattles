@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c7l31g3fc4kr8"]
 
 [ext_resource type="Script" uid="uid://ffdpcdlf42s0" path="res://scenes/ui/components/friend_display_component.gd" id="1_1efg2"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="99_neonglow"]
 [ext_resource type="Texture2D" uid="uid://nipogsfah5jj" path="res://assets/ui/SozialScreen_FriendBG.png" id="1_vs3t8"]
 [ext_resource type="FontFile" uid="uid://c8memnki1ydnd" path="res://assets/Font/exo/Exo-Bold.otf" id="2_a5k5g"]
 [ext_resource type="Texture2D" uid="uid://o0ugal510vq1" path="res://assets/ui/SozialScreen_NameField.png" id="2_ge81x"]
@@ -20,7 +19,6 @@ corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 shadow_color = Color(1, 0.6210423, 0.56365764, 0.6)
 shadow_size = 4
-metadata/_palette_bindings = {"bg_color":["ui","Category default",1],"border_color":["ui","Category border",1],"shadow_color":["ui","Category shadow",0.6]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a5k5g"]
 bg_color = Color(0.84763587, 0, 0.09776681, 1)
@@ -35,7 +33,6 @@ corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 shadow_color = Color(1, 0.61960787, 0.5647059, 0.5254902)
 shadow_size = 4
-metadata/_palette_bindings = {"bg_color":["ui","Category default",1],"border_color":["ui","Category border alternate",1],"shadow_color":["ui","Category shadow",0.5254902]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yk6yi"]
 bg_color = Color(0.84763587, 0, 0.09776681, 1)
@@ -50,7 +47,6 @@ corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 shadow_color = Color(1, 0.6210423, 0.56365764, 0.6)
 shadow_size = 4
-metadata/_palette_bindings = {"bg_color":["ui","Category default",1],"border_color":["ui","Category border",1],"shadow_color":["ui","Category shadow",0.6]}
 
 [node name="FriendDisplayComponent" type="Control" unique_id=1413633874]
 custom_minimum_size = Vector2(0, 400)
@@ -73,16 +69,6 @@ grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("1_vs3t8")
 stretch_mode = 0
-
-[node name="FriendGlow" type="ColorRect" parent="FriendDisplayButton"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("99_neonglow")
-radius = 18.0
-intensity = 0.7
-pulse_enabled = false
 
 [node name="HBoxContainer" type="HBoxContainer" parent="FriendDisplayButton" unique_id=1265144443]
 layout_mode = 1
@@ -184,7 +170,6 @@ _current_font_size = 50
 _editor_defaults_set = true
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
 metadata/_edit_use_anchors_ = true
-metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
 
 [node name="WinCount" type="Label" parent="." unique_id=1910022141]
 unique_name_in_owner = true
@@ -206,7 +191,6 @@ text = "77"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
-metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
 
 [node name="LossCount" type="Label" parent="." unique_id=1276565085]
 unique_name_in_owner = true
@@ -225,4 +209,3 @@ text = "77"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
-metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}

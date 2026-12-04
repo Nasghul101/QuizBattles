@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cx7jsysa3rfi4"]
 
 [ext_resource type="Script" uid="uid://cefdono8km11m" path="res://scenes/ui/components/result_component.gd" id="1_script"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="98_neonglow"]
 [ext_resource type="Shader" uid="uid://dtvwdbl5lb1q" path="res://shaders/predefined_outline_shader.gdshader" id="2_4hqmc"]
 [ext_resource type="FontFile" uid="uid://dx2f8n2lbb35r" path="res://assets/Font/exo/Exo-Light.otf" id="2_c7imr"]
 [ext_resource type="Texture2D" uid="uid://my6lsby1ke6l" path="res://assets/ui/Resultcomponent_Base.png" id="2_h0u5f"]
@@ -19,7 +18,6 @@ shader_parameter/pulsating_thickness = 6.0
 shader_parameter/pulsating_blur = 0.25
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
-metadata/_palette_bindings = {"shader_parameter/outline_color":["text","Text primary",1],"shader_parameter/pulsating_color":["ui","Outline pulse",1]}
 
 [sub_resource type="LabelSettings" id="LabelSettings_30mq0"]
 line_spacing = -10.0
@@ -43,17 +41,6 @@ material = SubResource("ShaderMaterial_i5rc3")
 layout_mode = 2
 size_flags_vertical = 0
 texture = ExtResource("2_h0u5f")
-metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
-
-[node name="RowGlow" type="ColorRect" parent="TextureRect"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("98_neonglow")
-radius = 14.0
-intensity = 0.6
-pulse_enabled = false
 
 [node name="MarginContainer" type="MarginContainer" parent="TextureRect" unique_id=2115546797]
 layout_mode = 1

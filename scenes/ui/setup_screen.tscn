@@ -8,8 +8,6 @@
 [ext_resource type="Texture2D" uid="uid://d0ghoc44v4qo" path="res://assets/ui/Grabber.png" id="3_tsdpv"]
 [ext_resource type="Texture2D" uid="uid://pj7nlpjyhaax" path="res://assets/ui/PlayButton.png" id="7_7tavt"]
 [ext_resource type="Texture2D" uid="uid://c1h6y31s6k6ln" path="res://assets/ui/PlayButton_Highlighted.png" id="8_7tavt"]
-[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="90_neonbg"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="91_neonglow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1t1qp"]
 bg_color = Color(0.9843137, 0.8627451, 0.9529412, 1)
@@ -19,7 +17,6 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 expand_margin_top = 5.0
 expand_margin_bottom = 5.0
-metadata/_palette_bindings = {"bg_color":["text","Text primary",1]}
 
 [node name="SetupScreen" type="Control" unique_id=1760584114]
 layout_mode = 3
@@ -29,16 +26,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_w8j3x")
-
-[node name="NeonBackground" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("90_neonbg")
 
 [node name="Panel" type="Panel" parent="." unique_id=159161686]
 layout_mode = 1
@@ -200,15 +187,5 @@ text = "SETUP_SCREEN_START_BUTTON"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
-metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
-
-[node name="StartGlow" type="ColorRect" parent="Panel/MarginContainer3/VBoxContainer/StartGameButton"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("91_neonglow")
-radius = 26.0
-intensity = 0.9
 
 [connection signal="pressed" from="Panel/MarginContainer3/VBoxContainer/StartGameButton" to="." method="_on_start_game_button_pressed"]

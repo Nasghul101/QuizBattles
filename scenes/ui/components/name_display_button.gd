@@ -44,11 +44,9 @@ func set_highlighted(value: bool) -> void:
 func _update_appearance() -> void:
     if is_highlighted:
         # Highlighted state - use accent color
-        var highlight: Color = Utils.resolve_token("text", "Text highlight")
-        var highlight_hover: Color = Utils.resolve_token("text", "Text highlight hover")
-        add_theme_color_override("font_color", highlight)
-        add_theme_color_override("font_pressed_color", highlight)
-        add_theme_color_override("font_hover_color", highlight_hover)
+        add_theme_color_override("font_color", Color(1.0, 0.85, 0.0))  # Yellow/gold color
+        add_theme_color_override("font_pressed_color", Color(1.0, 0.85, 0.0))
+        add_theme_color_override("font_hover_color", Color(1.0, 0.9, 0.2))
     else:
         # Normal state - remove color overrides to use theme defaults
         remove_theme_color_override("font_color")

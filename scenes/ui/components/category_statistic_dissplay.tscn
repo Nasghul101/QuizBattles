@@ -12,7 +12,6 @@ corner_detail = 1
 [sub_resource type="Gradient" id="Gradient_03tth"]
 offsets = PackedFloat32Array(0, 0.4039409, 1)
 colors = PackedColorArray(0.08235294, 1, 1, 1, 0.08235294, 1, 1, 0.46666667, 0, 0, 0, 0)
-metadata/_palette_bindings = {"colors":[["ui","Category gradient",1],["ui","Category gradient",0.46666667],["ui","Dark overlay",0]]}
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_wes6i"]
 gradient = SubResource("Gradient_03tth")

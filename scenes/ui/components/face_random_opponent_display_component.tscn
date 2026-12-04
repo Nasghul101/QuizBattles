@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bs3t206ge3vuk"]
 
 [ext_resource type="Texture2D" uid="uid://ct8p5lqjqa2ep" path="res://assets/ui/ChallengeScreen_MediumButton.png" id="1_0pmf0"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="99_neonglow"]
 [ext_resource type="Texture2D" uid="uid://tdpfgxv23q1b" path="res://assets/ui/ChallengeScreen_MediumButton_Highlighted.png" id="2_2na1r"]
 [ext_resource type="Shader" uid="uid://dtvwdbl5lb1q" path="res://shaders/predefined_outline_shader.gdshader" id="3_0xirc"]
 [ext_resource type="Script" uid="uid://da47oxki7v3t2" path="res://scenes/ui/components/face_random_opponent_display_component.gd" id="3_2na1r"]
@@ -20,7 +19,6 @@ shader_parameter/pulsating_thickness = 100.0
 shader_parameter/pulsating_blur = 0.7990000379525
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
-metadata/_palette_bindings = {"shader_parameter/outline_color":["ui","Light outline",1],"shader_parameter/pulsating_color":["miscellaneous","Right answer",1]}
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nvn8r"]
 shader = ExtResource("3_0xirc")
@@ -32,7 +30,6 @@ shader_parameter/pulsating_thickness = 100.0
 shader_parameter/pulsating_blur = 0.7990000379525
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
-metadata/_palette_bindings = {"shader_parameter/outline_color":["ui","Light outline",1],"shader_parameter/pulsating_color":["miscellaneous","Wrong answer",1]}
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0pmf0"]
 
@@ -56,15 +53,6 @@ texture = ExtResource("1_0pmf0")
 expand_mode = 5
 stretch_mode = 5
 script = ExtResource("3_2na1r")
-
-[node name="CardGlow" type="ColorRect" parent="."]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("99_neonglow")
-radius = 24.0
-intensity = 0.8
 
 [node name="ButtonBGHighlighted" type="TextureRect" parent="." unique_id=1871522252]
 unique_name_in_owner = true
@@ -108,7 +96,6 @@ texture = ExtResource("4_lonh5")
 expand_mode = 5
 stretch_mode = 5
 flip_h = true
-metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer/P1" unique_id=212677190]
 layout_mode = 1
@@ -191,7 +178,6 @@ size_flags_horizontal = 3
 texture = ExtResource("4_lonh5")
 expand_mode = 5
 stretch_mode = 5
-metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer/P2" unique_id=933547059]
 layout_mode = 1

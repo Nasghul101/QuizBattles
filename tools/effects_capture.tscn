@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://scenes/ui/test_ui/effects_showcase.tscn" id="1_showcase"]
-
-[node name="EffectsCapture" instance=ExtResource("1_showcase")]
-capture_mode = true

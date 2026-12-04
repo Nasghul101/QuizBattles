@@ -18,6 +18,9 @@ signal result_clicked(question_index: int, question_data: Dictionary)
 var question_index: int = -1
 var question_data: Dictionary = {}
 
+# Color utils
+var colors = Utils.get_color_codes()
+
 # Node ref
 @onready var hidden_icon: TextureRect = %HiddenIcon
 @onready var thinking_icon: TextureRect = %ThinkingIcon
@@ -47,7 +50,7 @@ func set_correct_state() -> void:
     hidden_icon.visible = false
     thinking_icon.visible = false
     disabled = false
-    self_modulate = Utils.resolve_misc_color("Right answer")
+    self_modulate = Color(colors["miscellaneous"]["Right answer"])
 
 
 ## Configure button to display incorrect answer state
@@ -58,7 +61,7 @@ func set_incorrect_state() -> void:
     hidden_icon.visible = false
     thinking_icon.visible = false
     disabled = false
-    self_modulate = Utils.resolve_misc_color("Wrong answer")
+    self_modulate = Color(colors["miscellaneous"]["Wrong answer"])
 
 ## Configure button to display empty/disabled state
 ##
@@ -69,7 +72,7 @@ func set_empty_state() -> void:
     hidden_icon.visible = false
     thinking_icon.visible = false
     disabled = true
-    self_modulate = Utils.resolve_misc_color("App gray")
+    self_modulate = Color(colors["miscellaneous"]["App gray"])
 
 
 ## Configure button to display hidden state
@@ -80,7 +83,7 @@ func set_hidden_state() -> void:
     hidden_icon.visible = true
     thinking_icon.visible = false       
     disabled = true
-    self_modulate = Utils.resolve_misc_color("App gray")
+    self_modulate = Color(colors["miscellaneous"]["App gray"])
 
 
 ## Configure button to display thinking state
@@ -91,7 +94,7 @@ func set_thinking_state() -> void:
     hidden_icon.visible = false
     thinking_icon.visible = true       
     disabled = true
-    self_modulate = Utils.resolve_misc_color("App gray")
+    self_modulate = Color(colors["miscellaneous"]["App gray"])
 
 ## Handle button press and emit custom signal
 func _on_button_pressed() -> void:

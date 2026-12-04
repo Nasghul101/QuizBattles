@@ -23,10 +23,6 @@ OPTIONS_POPUP_APPLY_CHANGES,Apply Changes,Änderungen übernehmen,套用變更
 OPTIONS_POPUP_REVERT_CHANGES,Revert Changes,Standard Einstellungen,還原預設值
 OPTIONS_POPUP_REVERT_CHANGES_CONFIRM,Are you sure you want to revert changes?,Möchten Sie wirklich die Änderungen zurücksetzen?,你確定要還原變更嗎？
 OPTIONS_POPUP_SELECT_LANGUAGE,Select Language,Sprache auswählen,選擇語言
-OPTIONS_POPUP_EFFECTS_LABEL,Visual Effects,Visuelle Effekte,視覺效果
-OPTIONS_EFFECTS_FULL,Full,Voll,完整
-OPTIONS_EFFECTS_REDUCED,Reduced,Reduziert,精簡
-OPTIONS_EFFECTS_OFF,Off,Aus,關閉
 OPTIONS_POPUP_DELETE_ACCOUNT_LABEL,I want to delete my account,Ich möchte mein Konto löschen,我想刪除我的帳號
 OPTIONS_POPUP_DELETE_ACCOUNT_BUTTON,Delete Account,Konto löschen,刪除帳號
 OPTIONS_POPUP_DELETE_ACCOUNT_CONFIRM,Are you sure you want to delete your account?,Möchten Sie wirklich Ihr Konto löschen?,你確定要刪除你的帳號嗎？
@@ -90,7 +86,7 @@ ACCOUNT_MANAGEMENT_EMAIL_VERIFICATION_REMINDER,Please verify your email address.
 ACCOUNT_MANAGEMENT_EMAIL_VERIFICATION_SENT,A verification email has been requested. Check your inbox.,Eine Bestätigungs-E-Mail wurde angefordert. Prüfe deinen Posteingang.,已要求寄送驗證郵件，請查看收件匣。
 ACCOUNT_MANAGEMENT_EMAIL_VERIFICATION_SEND_FAILED,Could not send the verification email. Please try again.,Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es erneut.,無法寄送驗證郵件，請再試一次。
 ACCOUNT_MANAGEMENT_EMAIL_STATUS_FAILED,Could not check email verification status. Please retry.,Der E-Mail-Bestätigungsstatus konnte nicht geprüft werden. Bitte versuche es erneut.,無法檢查電子郵件驗證狀態，請重試。
-ACCOUNT_MANAGEMENT_RESEND_VERIFICATION_BUTTON,Resend email,Erneut senden,重新寄送驗證郵件
+ACCOUNT_MANAGEMENT_RESEND_VERIFICATION_BUTTON,Resend email,Bestätigungs-E-Mail erneut senden,重新寄送驗證郵件
 ACCOUNT_MANAGEMENT_REFRESH_VERIFICATION_BUTTON,I've verified,Ich habe bestätigt,已完成驗證
 ACCOUNT_REGISTRATION_VERIFICATION_SEND_FAILED,Your account was created, but we couldn't send the verification email. You can resend it from account management.,Dein Konto wurde erstellt, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Du kannst sie in der Kontoverwaltung erneut senden.,帳號已建立，但無法寄送驗證郵件。你可以在帳號管理中重新寄送。
 REVIEW_SCREEN_FEEDBACK,Feedback,Feedback,回饋

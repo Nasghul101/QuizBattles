@@ -12,7 +12,6 @@ border_width_top = 6
 border_width_right = 6
 border_width_bottom = 6
 border_color = Color(0.9843137, 0.8627451, 0.9529412, 1)
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface base",1],"border_color":["text","Text primary",1]}
 
 [node name="YesNoPopup" type="MarginContainer" unique_id=1121249608 node_paths=PackedStringArray("pop_up_background")]
 anchors_preset = 15

@@ -14,7 +14,6 @@ extends Control
 @onready var loss_amount : Label = %LossAmount
 @onready var category_statistics_container : GridContainer = %CategoryStatisticsContainer
 @onready var language_options : OptionButton = %LanguageOptions
-@onready var effects_options : OptionButton = %EffectsOptions
 @onready var yes_no_popup: PopUp = %YesNoPopup
 @onready var delete_account_button: Button = %DeleteAccountButton
 
@@ -46,8 +45,6 @@ func _ready() -> void:
     
     # Fetch user data for display
     var user_data: Dictionary = await UserDatabase.get_user_data_for_display(current_user.username)
-    if not is_inside_tree():
-        return
     if user_data.is_empty():
         push_error("Failed to fetch user data for %s" % current_user.username)
         return
@@ -125,7 +122,6 @@ func _load_options() -> void:
     # Convert language index to dropdown index (accounting for separators)
     var dropdown_index: int = _language_index_to_dropdown_index(maxi(language_index, 0))
     language_options.select(dropdown_index)
-    effects_options.select(int(EffectsSettings.level))
 
 
 ## Convert a language array index to dropdown index by skipping separators.
@@ -154,14 +150,7 @@ func _on_language_options_item_selected(index: int) -> void:
     Utils.set_app_locale(LANGUAGE_LOCALES[language_index])
 
 
-## Apply the selected effects level immediately; EffectsSettings persists it in LocalCache.
-##
-## @param index: Selected entry index in EffectsOptions (0 = Full, 1 = Reduced, 2 = Off)
-func _on_effects_options_item_selected(index: int) -> void:
-    EffectsSettings.set_level(index as EffectsSettings.Level)
-
-
-## Reset all options to their defaults (language follows the system language, effects return to Full).
+## Reset all options to their defaults (language follows the system language).
 func _on_revert_changes_button_pressed() -> void:
     current_yes_no_popup_state = YesNoPopupState.REVERT_CHANGES_CONFIRM
     yes_no_popup.pop_up_message = "OPTIONS_POPUP_REVERT_CHANGES_CONFIRM"
@@ -188,13 +177,10 @@ func _on_yes_no_popup_yes_pressed() -> void:
     match active_state:
         YesNoPopupState.REVERT_CHANGES_CONFIRM:
             Utils.reset_app_locale()
-            EffectsSettings.reset_to_default()
             _load_options()
         YesNoPopupState.DELETE_ACCOUNT_CONFIRM:
             delete_account_button.disabled = true
             var result: Dictionary = await UserDatabase.delete_account()
-            if not is_inside_tree():
-                return
             if not result.ok:
                 delete_account_button.disabled = false
                 var error_message: String = result.message if not result.message.is_empty() else "Account deletion failed. Please try again."

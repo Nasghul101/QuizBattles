@@ -5,7 +5,6 @@
 
 [sub_resource type="Gradient" id="Gradient_b6rbf"]
 colors = PackedColorArray(0.2945671, 0.74582547, 0.6488967, 1, 0.9843137, 0.8627451, 0.9529412, 1)
-metadata/_palette_bindings = {"colors":[["ui","Label gradient",1],["text","Text primary",1]]}
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_30mq0"]
 gradient = SubResource("Gradient_b6rbf")
@@ -28,7 +27,6 @@ vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("2_30mq0")
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
-metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
 
 [node name="Gradient" type="TextureRect" parent="." unique_id=841663199]
 unique_name_in_owner = true

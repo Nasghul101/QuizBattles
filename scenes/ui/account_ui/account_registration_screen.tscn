@@ -7,8 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://ctbg4s6mn7ekg" path="res://scenes/ui/components/back_button.tscn" id="5_kxw4b"]
 [ext_resource type="Texture2D" uid="uid://pj7nlpjyhaax" path="res://assets/ui/PlayButton.png" id="6_kxw4b"]
 [ext_resource type="Texture2D" uid="uid://c1h6y31s6k6ln" path="res://assets/ui/PlayButton_Highlighted.png" id="7_kxw4b"]
-[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="90_neonbg"]
-[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="91_neonglow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kxw4b"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -21,7 +19,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s42hv"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -34,7 +31,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pa4p6"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -47,7 +43,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmm42"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -60,7 +55,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [node name="AccountRegistrationScreen" type="Control" unique_id=839186813]
 layout_mode = 3
@@ -75,16 +69,6 @@ script = ExtResource("1_w8hqr")
 [node name="FeedbackDialog" type="AcceptDialog" parent="." unique_id=1427797330]
 oversampling_override = 1.0
 size = Vector2i(108, 110)
-
-[node name="NeonBackground" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("90_neonbg")
 
 [node name="BG" type="Panel" parent="." unique_id=1013187217]
 layout_mode = 1
@@ -215,15 +199,6 @@ size_flags_horizontal = 8
 offset_transform_enabled = true
 theme = ExtResource("1_5uyap")
 text = "COMMON_SIGN_IN_BUTTON"
-
-[node name="CreateGlow" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/CreateAccountButton"]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-script = ExtResource("91_neonglow")
-radius = 24.0
-intensity = 0.9
 
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/MarginContainer2/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/CreateAccountButton" to="." method="_on_create_account_button_pressed"]

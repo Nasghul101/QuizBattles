@@ -54,8 +54,6 @@ var result_component_scene: PackedScene = preload("res://scenes/ui/components/re
 var quiz_screen: Control
 var quiz_screen_scene: PackedScene = preload("res://scenes/ui/quiz_screen.tscn")
 
-# Burst played when the player wins (created on first use)
-var _outcome_burst: BurstEffect
 
 
 func _ready() -> void:
@@ -132,7 +130,6 @@ func _initialize_result_components() -> void:
 
     # Wait one frame for layout to update
     await get_tree().process_frame
-    MotionPresets.enter(result_container.get_children())
 
 
 ## Initializes the gameplay screen with game configuration
@@ -363,7 +360,6 @@ func _handle_round_completion() -> void:
 func _update_play_button_state() -> void:
     if match_data.get("status") == "finished":
         play_button.disabled = true
-        MotionPresets.stop_pulse(play_button)
         return
     # Check if it's my turn
     var is_my_turn = (match_data.current_turn == UserDatabase.current_user.username)
@@ -376,10 +372,6 @@ func _update_play_button_state() -> void:
     
     # Enable only if my turn AND I haven't answered yet
     play_button.disabled = not (is_my_turn and not my_answered)
-    if play_button.disabled:
-        MotionPresets.stop_pulse(play_button)
-    else:
-        MotionPresets.pulse(play_button)
 
     # Show thinking indicator on my buttons while I haven't played the current round
     if not my_answered and current_round_idx < result_container.get_child_count():
@@ -470,9 +462,6 @@ func _show_finish_popup() -> void:
     
     var my_username = UserDatabase.current_user.username
     var winner_text = ""
-    # Outcome feedback: win = right-answer color + burst, loss = wrong-answer color, draw = draw color
-    var outcome_color: Color = Utils.resolve_misc_color("Draw")
-    var is_win: bool = false
     
     var forfeited_by: String = str(match_data.get("forfeited_by", ""))
     if not forfeited_by.is_empty():
@@ -481,36 +470,16 @@ func _show_finish_popup() -> void:
             return
         var winner: String = opponent_username if forfeited_by == my_username else my_username
         winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % winner
-        is_win = winner == my_username
-        outcome_color = Utils.resolve_misc_color("Right answer" if is_win else "Wrong answer")
     elif p1_score > p2_score:
         winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % my_username
-        is_win = true
-        outcome_color = Utils.resolve_misc_color("Right answer")
     elif p2_score > p1_score:
         winner_text = tr("GAMEPLAY_SCREEN_WINNER_LABEL") % opponent_username
-        outcome_color = Utils.resolve_misc_color("Wrong answer")
     else:
         winner_text = tr("COMMON_DRAW_LABEL")
     
     winner_display.text = winner_text
-    winner_display.add_theme_color_override("font_color", outcome_color)
     play_button.disabled = true
-    MotionPresets.stop_pulse(play_button)
     finish_game_popup.visible = true
-    _play_outcome_feedback(outcome_color, is_win)
-
-
-## Reveal feedback for the finished match: the result label enters, and a win also bursts.
-func _play_outcome_feedback(outcome_color: Color, is_win: bool) -> void:
-    MotionPresets.enter([winner_display])
-    if is_win:
-        if _outcome_burst == null:
-            _outcome_burst = BurstEffect.new()
-            _outcome_burst.particle_count = 48
-            add_child(_outcome_burst)
-        _outcome_burst.global_position = winner_display.global_position + winner_display.size * 0.5
-        _outcome_burst.play_burst(outcome_color)
 
 
 func _reload_finished_match() -> bool:
@@ -603,8 +572,8 @@ func _on_give_up_button_pressed() -> void:
 
 ## Handle connection state changes during gameplay
 func _on_connection_state_changed(is_connected: bool) -> void:
-    if is_connected:
-        # Attempt to sync any pending answers when connection is restored
-        if OfflineAnswerQueue and not OfflineAnswerQueue._queue.is_empty():
-            OfflineAnswerQueue.retry_all()
-    # If offline, continue allowing gameplay - questions are pre-cached
+	if is_connected:
+		# Attempt to sync any pending answers when connection is restored
+		if OfflineAnswerQueue and not OfflineAnswerQueue._queue.is_empty():
+			OfflineAnswerQueue.retry_all()
+	# If offline, continue allowing gameplay - questions are pre-cached

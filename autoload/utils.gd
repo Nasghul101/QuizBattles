@@ -18,12 +18,6 @@ const SCENES: Dictionary = {
 ## Last page selected in the main lobby during this app session.
 var last_lobby_page: int = 0
 
-## Parsed color_codes.json, loaded on first use.
-var _color_codes: Dictionary = {}
-
-## Tokens that already logged a missing-token warning.
-var _warned_tokens: Dictionary = {}
-
 ## Locales supported by localization/ui_translations.csv, in priority order.
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "de", "zh_TW"]
 
@@ -117,11 +111,15 @@ func navigate_to_scene(scene_key: String, fallback_key: String = "") -> void:
 
 ## Returns the full color codes dictionary parsed from color_codes.json.
 ##
-## Values may be aliases. Use resolve_token() instead of parsing values directly.
+## The returned dictionary has two top-level keys:
+##   - "category_colors": Dictionary mapping category names to hex color strings (or null)
+##   - "miscellaneous": Dictionary mapping color names to hex color strings
+##
+## Example usage:
+##   var colors: Dictionary = Utils.get_color_codes()
+##   var bg_color = Color(colors["miscellaneous"]["App background"])
+##   var science_color = Color(colors["category_colors"]["Science"])
 func get_color_codes() -> Dictionary:
-    if not _color_codes.is_empty():
-        return _color_codes
-
     if not FileAccess.file_exists(COLOR_CODES_PATH):
         push_error("Utils: Color codes file not found at: %s" % COLOR_CODES_PATH)
         return {}
@@ -140,46 +138,17 @@ func get_color_codes() -> Dictionary:
         push_error("Utils: Failed to parse color codes JSON: %s" % json.get_error_message())
         return {}
 
-    _color_codes = json.data
-    return _color_codes
-
-
-## Resolve a Color token from a section of color_codes.json
-##
-## Sections: "neon", "glow", "surfaces", "text", "states" (and the legacy
-## "miscellaneous" / "category_colors"). Returns the fallback when the token is
-## missing or null and logs a warning once per token.
-func resolve_token(section: String, token_name: String, fallback: Color = Color.WHITE) -> Color:
-    var key: String = "%s/%s" % [section, token_name]
-    var current: String = key
-    var visited: Dictionary = {}
-    while not visited.has(current):
-        visited[current] = true
-        var parts: PackedStringArray = current.split("/", false, 1)
-        if parts.size() != 2:
-            break
-        var section_data: Variant = get_color_codes().get(parts[0])
-        if not section_data is Dictionary:
-            break
-        var value: Variant = section_data.get(parts[1])
-        if not value is String:
-            break
-        if value.begins_with("@"):
-            current = value.substr(1)
-        elif Color.html_is_valid(value):
-            return Color(value)
-        else:
-            break
-    if not _warned_tokens.has(key):
-        _warned_tokens[key] = true
-        push_warning("Utils: Color token '%s' is missing, invalid, or has a cyclic alias" % key)
-    return fallback
+    return json.data
 
 ## Resolve a Color from the "miscellaneous" section of color_codes.json
 ##
 ## Returns the given fallback when the name is unknown or has no defined color.
 func resolve_misc_color(color_name: String, fallback: Color = Color.WHITE) -> Color:
-    return resolve_token("miscellaneous", color_name, fallback)
+    var misc: Dictionary = get_color_codes().get("miscellaneous", {})
+    var value = misc.get(color_name)
+    if value == null:
+        return fallback
+    return Color(value)
 
 
 ## Resolve the accent Color for a category name from color_codes.json
@@ -190,9 +159,10 @@ func resolve_category_color(category: String) -> Color:
     var category_colors: Dictionary = codes.get("category_colors", {})
     if not category_colors.has(category):
         return Color.WHITE
-    if category_colors[category] == null:
+    var value = category_colors[category]
+    if value == null:
         return Color.WHITE
-    return resolve_token("category_colors", category)
+    return Color(value)
 
 
 ## Translate a canonical (English) category name for display in the current locale.

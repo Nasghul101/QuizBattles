@@ -19,7 +19,6 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [node name="AccountPopup" type="MarginContainer" unique_id=1182344581]
 anchors_preset = 15
@@ -216,7 +215,6 @@ theme_override_colors/font_color = Color(0.8, 0.09411765, 0.06666667, 1)
 text = "ACCOUNT_POPUP_UNFRIEND_BUTTON"
 autowrap_mode = 3
 icon_alignment = 1
-metadata/_palette_bindings = {"theme_override_colors/font_color":["miscellaneous","Wrong answer",1]}
 
 [node name="UnfriendPopup" parent="Background" unique_id=1121249608 instance=ExtResource("7_cqb5n")]
 unique_name_in_owner = true

@@ -28,14 +28,11 @@ const PASSPHRASE := "quizduell_local_cache_v1"
 ## Default settings applied to a freshly created cache
 ## "locale" is empty until the player explicitly picks one; empty means
 ## "not chosen yet" so startup falls back to OS locale detection.
-## "effects_level" is the visual effects level (0 = Full, 1 = Reduced, 2 = Off),
-## owned by the EffectsSettings autoload.
 const DEFAULT_SETTINGS := {
     "music_volume": 1.0,
     "sfx_volume": 1.0,
     "notifications_enabled": true,
-    "locale": "",
-    "effects_level": 0
+    "locale": ""
 }
 
 ## In-memory cache state

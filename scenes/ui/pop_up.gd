@@ -3,22 +3,10 @@ class_name PopUp extends MarginContainer
 signal play_animation
 
 @export var pop_up_background: Panel
-## Adds a neon glow behind the pop-up panel (follows the Effects Level).
-@export var neon_glow_enabled: bool = true
-## Color token (section "glow") for the pop-up glow.
-@export var glow_color_token: String = "Glow primary"
 
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
-    if neon_glow_enabled and pop_up_background != null:
-        var popup_glow: NeonGlow = NeonGlow.new()
-        popup_glow.name = "PopUpGlow"
-        popup_glow.radius = 26.0
-        popup_glow.intensity = 0.8
-        popup_glow.pulse_enabled = false
-        pop_up_background.add_child(popup_glow)
-        popup_glow.set_color_token(glow_color_token)
 
 
 func _gui_input(event: InputEvent) -> void:

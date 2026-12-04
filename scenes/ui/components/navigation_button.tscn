@@ -8,7 +8,6 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ulci"]
 bg_color = Color(0.49803922, 0.21568628, 0.58431375, 0.5058824)
-metadata/_palette_bindings = {"bg_color":["surfaces","Surface highlight",0.5058824]}
 
 [node name="ChallengeButton" type="Button" unique_id=126928124]
 offset_left = 60.0
@@ -49,4 +48,3 @@ z_index = 1
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
-metadata/_palette_bindings = {"self_modulate":["text","Text primary",1]}

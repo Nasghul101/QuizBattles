@@ -9,7 +9,6 @@ extends Control
 ## - Navigating to appropriate screen based on auth state
 
 @onready var progress_bar: ProgressBar = %ProgressBar
-@onready var wordmark_label: Label = $LoadingOverlay/VBoxContainer/TextureRect/WordmarkLabel
 
 signal progress_animation_finished
 
@@ -19,26 +18,8 @@ var _target_progress: int = 50
 
 
 func _ready() -> void:
-    _style_progress_bar()
     progress_bar.value = 0
     await _initialize_and_navigate()
-
-
-## Style the loading bar and wordmark from color tokens (neon fill on a raised surface).
-func _style_progress_bar() -> void:
-    wordmark_label.add_theme_color_override("font_color", Utils.resolve_token("text", "Text primary"))
-    wordmark_label.add_theme_color_override("font_outline_color", Utils.resolve_token("glow", "Glow primary"))
-    wordmark_label.add_theme_constant_override("outline_size", 8)
-    var fill: StyleBoxFlat = StyleBoxFlat.new()
-    fill.bg_color = Utils.resolve_token("neon", "Neon cyan")
-    fill.set_corner_radius_all(12)
-    var background: StyleBoxFlat = StyleBoxFlat.new()
-    background.bg_color = Utils.resolve_token("surfaces", "Surface raised")
-    background.border_color = Utils.resolve_token("neon", "Neon white")
-    background.set_border_width_all(4)
-    background.set_corner_radius_all(14)
-    progress_bar.add_theme_stylebox_override("fill", fill)
-    progress_bar.add_theme_stylebox_override("background", background)
 
 
 func _process(delta: float) -> void:
