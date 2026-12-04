@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://blen8fg2q6x2c" path="res://assets/icons8-share-144.png" id="7_rx60n"]
 [ext_resource type="Texture2D" uid="uid://clb3c5hdk7apb" path="res://resources/icon_back.tres" id="8_8i3sq"]
 [ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="8_juggy"]
+[ext_resource type="Script" uid="uid://bev8rkjur2ihn" path="res://scenes/ui/pop_up.gd" id="8_pf3ha"]
 [ext_resource type="PackedScene" uid="uid://dnr83p3aukr5k" path="res://scenes/ui/account_ui/account_popup.tscn" id="10_8i3sq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_npdnn"]
@@ -23,6 +24,7 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
+metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [node name="SocialsPage" type="Control" unique_id=1992299022]
 layout_mode = 3
@@ -54,6 +56,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("1_xpe0s")
 expand_mode = 5
+metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
 
 [node name="ScrollContainer" type="ScrollContainer" parent="BGTexture" unique_id=2104392725]
 layout_mode = 1
@@ -95,14 +98,16 @@ mouse_filter = 2
 texture = ExtResource("5_p37ba")
 expand_mode = 5
 
-[node name="AddFriendsPopup" type="MarginContainer" parent="." unique_id=1931475607]
+[node name="AddFriendsPopup" type="MarginContainer" parent="." unique_id=1931475607 node_paths=PackedStringArray("pop_up_background")]
 unique_name_in_owner = true
-visible = false
 top_level = true
+z_index = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 2651.0
+offset_bottom = 2651.0
 grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(589.5, 1278)
@@ -110,11 +115,16 @@ theme_override_constants/margin_left = 120
 theme_override_constants/margin_top = 500
 theme_override_constants/margin_right = 120
 theme_override_constants/margin_bottom = 500
+script = ExtResource("8_pf3ha")
+pop_up_background = NodePath("Background")
 
-[node name="Animation_Component" type="Node" parent="AddFriendsPopup" unique_id=408928632]
+[node name="Animation_Component" type="Node" parent="AddFriendsPopup" unique_id=2123031937]
 script = ExtResource("8_juggy")
-visible_animation = true
-visible_scale = Vector2(0.5, 0.5)
+movement_animation = true
+movement_anim_time = 0.9
+movement_transition = 11
+movement_easing = 2
+movement_position = Vector2(0, -2651)
 metadata/_custom_type_script = "uid://bjq3n5yrdthqi"
 
 [node name="Background" type="Panel" parent="AddFriendsPopup" unique_id=1361208122]
@@ -131,9 +141,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 45
+theme_override_constants/margin_left = 55
 theme_override_constants/margin_top = 50
-theme_override_constants/margin_right = 45
+theme_override_constants/margin_right = 55
 theme_override_constants/margin_bottom = 50
 
 [node name="VBoxContainer" type="VBoxContainer" parent="AddFriendsPopup/Background/MarginContainer" unique_id=385067035]
@@ -179,11 +189,11 @@ theme_override_constants/separation = -6
 
 [node name="HBoxContainer" type="HBoxContainer" parent="AddFriendsPopup/Background/MarginContainer/VBoxContainer" unique_id=379157860]
 layout_mode = 2
-theme_override_constants/separation = 68
+theme_override_constants/separation = 24
 alignment = 2
 
 [node name="BackButton" type="Button" parent="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1166689970]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme = ExtResource("7_5n5qj")
 icon = ExtResource("8_8i3sq")
@@ -194,18 +204,20 @@ expand_icon = true
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 150)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
 theme = ExtResource("7_5n5qj")
 theme_override_font_sizes/font_size = 40
 text = "SOCIALS_PAGE_SEND_REQUEST_BUTTON"
 
 [node name="ShareButton" type="Button" parent="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer" unique_id=2067300042]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 theme = ExtResource("7_5n5qj")
 icon = ExtResource("7_rx60n")
 icon_alignment = 1
+expand_icon = true
 
 [node name="AccountPopup" parent="." unique_id=1182344581 instance=ExtResource("10_8i3sq")]
 unique_name_in_owner = true
@@ -213,7 +225,8 @@ visible = false
 top_level = true
 layout_mode = 1
 
-[connection signal="pressed" from="BGTexture/ScrollContainer/FriendDisplayContainer/AddNewFriendsButton" to="." method="_on_add_new_friends_button_pressed"]
+[connection signal="pressed" from="BGTexture/ScrollContainer/FriendDisplayContainer/AddNewFriendsButton" to="AddFriendsPopup" method="_on_open_pop_up_button_pressed"]
 [connection signal="pressed" from="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer/BackButton" to="AddFriendsPopup" method="_on_close_pop_up_button_pressed"]
 [connection signal="pressed" from="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer/SendFriendRequestButton" to="." method="_on_send_friend_request_button_pressed"]
 [connection signal="pressed" from="AddFriendsPopup/Background/MarginContainer/VBoxContainer/HBoxContainer/ShareButton" to="." method="_on_share_button_pressed"]

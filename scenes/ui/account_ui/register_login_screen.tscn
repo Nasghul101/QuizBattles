@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://pj7nlpjyhaax" path="res://assets/ui/PlayButton.png" id="6_pv7bl"]
 [ext_resource type="Texture2D" uid="uid://c1h6y31s6k6ln" path="res://assets/ui/PlayButton_Highlighted.png" id="7_uvioe"]
 [ext_resource type="Script" uid="uid://bttgnk3bb2a8i" path="res://addons/font_auto_size_labels/auto_size_label.gd" id="8_uvioe"]
+[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="90_neonbg"]
+[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="91_neonglow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbt7s"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -19,6 +21,7 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ks5sr"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -31,6 +34,7 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {"bg_color":["surfaces","Surface muted",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0rvq1"]
 bg_color = Color(0.19215687, 0, 0.24313726, 1)
@@ -43,6 +47,7 @@ corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
+metadata/_palette_bindings = {"bg_color":["surfaces","Surface raised",1],"border_color":["text","Text primary",1]}
 
 [node name="RegisterLoginScreen" type="Control" unique_id=18549359]
 layout_mode = 3
@@ -58,6 +63,16 @@ script = ExtResource("1_a3b4c")
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(108, 110)
+
+[node name="NeonBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("90_neonbg")
 
 [node name="BG" type="Panel" parent="." unique_id=1148949498]
 layout_mode = 1
@@ -178,6 +193,15 @@ _outline_ratio = 0.0
 _current_font_size = 25
 _editor_defaults_set = true
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
+
+[node name="LogInGlow" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/LogInButton"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("91_neonglow")
+radius = 24.0
+intensity = 0.9
 
 [connection signal="pressed" from="MarginContainer/VBoxContainer/ForgotPasswordButton" to="." method="_on_forgot_password_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/LogInButton" to="." method="_on_log_in_button_pressed"]

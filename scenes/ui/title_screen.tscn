@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://7r7bu8e2csjs"]
 
 [ext_resource type="Script" uid="uid://ce3l0t8ryqxvh" path="res://scenes/ui/title_screen.gd" id="1_eb34j"]
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_8fb6m"]
+[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="90_neonbg"]
+[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="91_neonglow"]
+[ext_resource type="FontFile" path="res://assets/Font/exo/Exo-Black.otf" id="92_font"]
 
 [node name="TitleScreen" type="Control" unique_id=1654121491]
 layout_mode = 3
@@ -23,6 +24,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+script = ExtResource("90_neonbg")
+metadata/_palette_bindings = {"color":["ui","Dark overlay",1]}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="LoadingOverlay" unique_id=2118299367]
 layout_mode = 1
@@ -35,9 +38,33 @@ grow_vertical = 2
 [node name="TextureRect" type="TextureRect" parent="LoadingOverlay/VBoxContainer" unique_id=1009457293]
 layout_mode = 2
 size_flags_vertical = 3
-texture = SubResource("PlaceholderTexture2D_8fb6m")
+
+[node name="WordmarkLabel" type="Label" parent="LoadingOverlay/VBoxContainer/TextureRect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("92_font")
+theme_override_font_sizes/font_size = 140
+text = "QUIZBATTLES"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="ProgressBar" type="ProgressBar" parent="LoadingOverlay/VBoxContainer" unique_id=581901407]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
+show_percentage = false
+
+[node name="ProgressGlow" type="ColorRect" parent="LoadingOverlay/VBoxContainer/ProgressBar"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("91_neonglow")
+radius = 24.0
+chamfer = 8.0
+intensity = 0.9

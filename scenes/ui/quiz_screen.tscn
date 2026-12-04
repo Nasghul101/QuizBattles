@@ -14,6 +14,8 @@
 [ext_resource type="Shader" uid="uid://c6shv0xpxc3t5" path="res://shaders/trailing_progress_bar.gdshader" id="10_r8m2p"]
 [ext_resource type="Theme" uid="uid://cxninrmdvbey6" path="res://Styles/BasicTheme.tres" id="13_5u4c0"]
 [ext_resource type="Script" uid="uid://bjq3n5yrdthqi" path="res://scenes/script_components/animation_component.gd" id="14_ys6o3"]
+[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="15_neonbg"]
+[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="16_neonglow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_53ej6"]
 shader = ExtResource("2_kxe5e")
@@ -25,6 +27,7 @@ shader_parameter/pulsating_thickness = 300.0
 shader_parameter/pulsating_blur = 0.25
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
+metadata/_palette_bindings = {"shader_parameter/outline_color":["text","Text primary",1],"shader_parameter/pulsating_color":["ui","Outline pulse",1]}
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ys6o3"]
 shader = ExtResource("2_kxe5e")
@@ -36,6 +39,7 @@ shader_parameter/pulsating_thickness = 344.400011609
 shader_parameter/pulsating_blur = 0.25
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
+metadata/_palette_bindings = {"shader_parameter/outline_color":["text","Text primary",1],"shader_parameter/pulsating_color":["ui","Outline pulse",1]}
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e7lr6"]
 shader = ExtResource("2_kxe5e")
@@ -47,6 +51,7 @@ shader_parameter/pulsating_thickness = 280.00000854999996
 shader_parameter/pulsating_blur = 0.6000000285
 shader_parameter/pulsating_speed = 1.0
 shader_parameter/pulsating_clockwise = false
+metadata/_palette_bindings = {"shader_parameter/outline_color":["text","Text primary",1],"shader_parameter/pulsating_color":["ui","Outline pulse",1]}
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_r8m2p"]
 shader = ExtResource("10_r8m2p")
@@ -74,6 +79,7 @@ expand_margin_left = 8.0
 expand_margin_top = 8.0
 expand_margin_right = 8.0
 expand_margin_bottom = 8.0
+metadata/_palette_bindings = {"bg_color":["surfaces","Surface raised",1],"border_color":["text","Text primary",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5ymd"]
 bg_color = Color(0.30588236, 1, 0, 1)
@@ -81,9 +87,11 @@ corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
+metadata/_palette_bindings = {"bg_color":["ui","Timer fill",1]}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ys6o3"]
 bg_color = Color(0, 0, 0, 0.33333334)
+metadata/_palette_bindings = {"bg_color":["ui","Dark overlay",0.33333334]}
 
 [node name="QuizScreen" type="Control" unique_id=1357529642]
 layout_mode = 3
@@ -94,6 +102,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 time_limit = 10.0
+
+[node name="NeonBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("15_neonbg")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=759263277]
 layout_mode = 1
@@ -124,6 +142,15 @@ layout_mode = 2
 texture = ExtResource("3_t872d")
 expand_mode = 5
 stretch_mode = 5
+metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
+
+[node name="CategoryGlow" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/CategoryPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("16_neonglow")
 
 [node name="CategoryLabel" parent="PanelContainer/MarginContainer/VBoxContainer/CategoryPanel" unique_id=1036388009 instance=ExtResource("4_dh7g3")]
 unique_name_in_owner = true
@@ -138,6 +165,15 @@ layout_mode = 2
 texture = ExtResource("5_f45mr")
 expand_mode = 5
 stretch_mode = 5
+metadata/_palette_bindings = {"self_modulate":["surfaces","Surface raised",1]}
+
+[node name="QuestionGlow" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/QuestionPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("16_neonglow")
 
 [node name="QuestionLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/QuestionPanel" unique_id=1312887903]
 unique_name_in_owner = true
@@ -167,6 +203,7 @@ _outline_ratio = 0.0
 _current_font_size = 80
 _editor_defaults_set = true
 metadata/_custom_type_script = "uid://bttgnk3bb2a8i"
+metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
 
 [node name="MarginContainer2" type="MarginContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1275754386]
 layout_mode = 2
@@ -217,6 +254,7 @@ theme_override_font_sizes/font_size = 30
 text = "Round Number"
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/_palette_bindings = {"theme_override_colors/font_color":["text","Text primary",1]}
 
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1458855006]
 layout_mode = 2
@@ -230,6 +268,18 @@ layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_f45mr")
 theme_override_styles/fill = SubResource("StyleBoxFlat_h5ymd")
 show_percentage = false
+
+[node name="TimerGlow" type="ColorRect" parent="PanelContainer/MarginContainer/VBoxContainer/MarginContainer/TimeLimitBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("16_neonglow")
+radius = 22.0
+chamfer = 10.0
+intensity = 0.8
+pulse_enabled = false
 
 [node name="NextQuestion" type="Panel" parent="." unique_id=1432804320]
 unique_name_in_owner = true

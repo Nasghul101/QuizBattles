@@ -29,3 +29,4 @@ layout_mode = 2
 texture = ExtResource("2_q6pv8")
 expand_mode = 1
 stretch_mode = 5
+metadata/_palette_bindings = {"self_modulate":["text","Text primary",1]}

@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" uid="uid://ctbg4s6mn7ekg" path="res://scenes/ui/components/back_button.tscn" id="13_87f1m"]
 [ext_resource type="Script" uid="uid://euvnt2i6xgdd" path="res://scenes/ui/notifications_pop_up.gd" id="14_e5qb5"]
 [ext_resource type="Script" uid="uid://b2doapra872wy" path="res://scenes/ui/page_clip_container.gd" id="14_pageclip"]
+[ext_resource type="Script" uid="uid://266vccj6u7q8" path="res://scenes/ui/components/effects/neon_background.gd" id="15_neonbg"]
+[ext_resource type="Script" uid="uid://dcjhy6gkl6bpk" path="res://scenes/ui/components/effects/neon_glow.gd" id="16_neonglow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ns136"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -29,6 +31,10 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
+metadata/_palette_bindings = {
+"bg_color": ["surfaces", "Surface muted", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_svdou"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
@@ -41,6 +47,10 @@ corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
+metadata/_palette_bindings = {
+"bg_color": ["ui", "Transparent surface", 0],
+"border_color": ["text", "Text primary", 1]
+}
 
 [node name="MainLobbyScreen" type="Control" unique_id=873557019]
 layout_mode = 3
@@ -50,6 +60,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_m4p3a")
+
+[node name="NeonBackground" type="ColorRect" parent="." unique_id=2050279027]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("15_neonbg")
 
 [node name="Background" type="Panel" parent="." unique_id=2023119488]
 layout_mode = 1
@@ -75,6 +95,15 @@ layout_mode = 2
 texture = ExtResource("2_qq38p")
 expand_mode = 5
 stretch_mode = 5
+
+[node name="HeaderGlow" type="ColorRect" parent="VBoxContainer/TextureRect" unique_id=1814930515]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("16_neonglow")
+intensity = 0.7
+radius = 22.0
 
 [node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/TextureRect" unique_id=1348401239]
 layout_mode = 1
@@ -200,6 +229,7 @@ layout_mode = 2
 [node name="NotificationsPopUp" type="MarginContainer" parent="." unique_id=2140860605 node_paths=PackedStringArray("pop_up_background")]
 unique_name_in_owner = true
 top_level = true
+z_index = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

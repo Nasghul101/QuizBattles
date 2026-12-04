@@ -1,4 +1,8 @@
 class_name Animation_Component extends Node
+## Animation Component for handling UI animations such as press, enter, visible, and movement effects.
+## [br]
+## the parent needs to emit play_animation.emit() for this component to use the movement animation.
+
 
 signal entered
 signal moved

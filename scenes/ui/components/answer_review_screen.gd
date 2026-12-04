@@ -28,8 +28,6 @@ extends Control
 # Answer button references
 var answer_buttons: Array = []
 
-var color_codes: Dictionary = Utils.get_color_codes().get("miscellaneous", {})
-
 func _ready() -> void:
     # Get all answer button children from the grid
     for child in answers_grid.get_children():
@@ -89,9 +87,9 @@ func load_review_data(question_data: Dictionary) -> void:
         
         # Add white shader outline if this was the player's choice
         if answer_text == player_answer:
-            button.set_shader_outline_color(Color(color_codes.get("Notification")))
+            button.set_shader_outline_color(Utils.resolve_misc_color("Notification"))
         else:
-            button.set_shader_outline_color(Color(color_codes.get("App white")))
+            button.set_shader_outline_color(Utils.resolve_misc_color("App white"))
             
 
 

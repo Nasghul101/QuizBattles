@@ -29,9 +29,11 @@ func load_notifications() -> void:
         return
 
     var notifications: Array = await UserDatabase.get_notifications(UserDatabase.current_user.username)
+    if not is_inside_tree():
+        return
     for notif_data: Dictionary in notifications:
         _instantiate_notification_component(notif_data)
-    await update_unread_state()
+    _apply_unread_count(_count_unread(notifications))
 
 
 ## Show a notification that was just received, if it is meant for the signed-in user.
@@ -59,6 +61,20 @@ func apply_notification_changes(added: Array, removed: Array) -> void:
     await update_unread_state()
 
 
+func _count_unread(notifications: Array) -> int:
+    var count: int = 0
+    for item: Dictionary in notifications:
+        if not bool(item.get("is_read", false)):
+            count += 1
+    return count
+
+
+func _apply_unread_count(unread_count: int) -> void:
+    no_notifications_label.visible = notification_components.is_empty()
+    var reminder_unread: bool = is_instance_valid(_email_reminder_component) and not UserDatabase.email_reminder_read
+    unread_changed.emit(unread_count > 0 or reminder_unread)
+
+
 ## Recompute the empty label and tell the lobby whether anything is unread.
 func update_unread_state() -> void:
     no_notifications_label.visible = notification_components.is_empty()
@@ -68,8 +84,9 @@ func update_unread_state() -> void:
         return
 
     var unread_count: int = await UserDatabase.get_unread_count(UserDatabase.current_user.username)
-    var reminder_unread: bool = is_instance_valid(_email_reminder_component) and not UserDatabase.email_reminder_read
-    unread_changed.emit(unread_count > 0 or reminder_unread)
+    if not is_inside_tree():
+        return
+    _apply_unread_count(unread_count)
 
 
 ## Check the verification status and show or remove the reminder notification accordingly.
@@ -81,7 +98,7 @@ func refresh_email_reminder() -> void:
     _email_reminder_busy = true
     var result: Dictionary = await UserDatabase.refresh_email_verification_status()
     _email_reminder_busy = false
-    if not UserDatabase.is_signed_in():
+    if not is_inside_tree() or not UserDatabase.is_signed_in():
         return
 
     if not result.get("success", false):
@@ -92,11 +109,14 @@ func refresh_email_reminder() -> void:
         _set_email_reminder_message("ACCOUNT_MANAGEMENT_EMAIL_STATUS_FAILED")
         return
 
+    var had_reminder: bool = is_instance_valid(_email_reminder_component)
     if result.get("provider_id", "") != "password" or result.get("email_verified", false):
         _remove_email_reminder()
     else:
         _show_email_reminder("ACCOUNT_MANAGEMENT_EMAIL_VERIFICATION_REMINDER")
-    await update_unread_state()
+    var has_reminder: bool = is_instance_valid(_email_reminder_component)
+    if has_reminder != had_reminder:
+        await update_unread_state()
 
 
 ## Mark all notifications as read. The email reminder stays listed but stops highlighting the icon.
@@ -105,6 +125,8 @@ func _on_mark_as_read_button_pressed() -> void:
         return
 
     var result: Dictionary = await UserDatabase.mark_all_notifications_read(UserDatabase.current_user.username)
+    if not is_inside_tree():
+        return
     if not result.get("success", false):
         push_error("Could not mark notifications as read: %s" % result.get("message", "Unknown error"))
     UserDatabase.email_reminder_read = true
@@ -164,6 +186,8 @@ func _on_notification_action(notification_id: String, action: String) -> void:
                 UserDatabase.current_user.username,
                 sender
             )
+            if not is_inside_tree():
+                return
             if not friendship.get("success", false):
                 push_error("Could not accept friend request: %s" % friendship.get("message", "Unknown error"))
                 return
@@ -178,6 +202,8 @@ func _on_notification_action(notification_id: String, action: String) -> void:
                 int(action_data.get("rounds", 3)),
                 int(action_data.get("questions", 2))
             )
+            if not is_inside_tree():
+                return
             if match_id.is_empty():
                 push_error("Could not create a match for the accepted game invite")
                 return
@@ -192,6 +218,8 @@ func _on_notification_action(notification_id: String, action: String) -> void:
         UserDatabase.current_user.username,
         notification_id
     )
+    if not is_inside_tree():
+        return
     if not removed.get("success", false):
         push_error("Could not remove notification: %s" % removed.get("message", "Unknown error"))
         return
@@ -210,6 +238,8 @@ func _resend_email_verification() -> void:
     _email_reminder_busy = true
     var result: Dictionary = await UserDatabase.send_email_verification()
     _email_reminder_busy = false
+    if not is_inside_tree():
+        return
     if result.get("success", false):
         _set_email_reminder_message("ACCOUNT_MANAGEMENT_EMAIL_VERIFICATION_SENT")
     else:
