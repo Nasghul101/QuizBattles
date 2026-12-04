@@ -3,27 +3,26 @@
 ## Purpose
 Defines scene transition behavior and coordination for navigation between game screens.
 ## Requirements
-### Requirement: Transition manager MUST provide fade-out and fade-in effects
-The transition manager SHALL provide smooth fade-out and fade-in effects during scene changes.
+### Requirement: Transition manager MUST provide a level-aware neon transition
+The transition manager SHALL provide a neon-styled transition (outgoing cover and incoming reveal) during scene changes, colored from color tokens. The transition SHALL always fully cover the outgoing scene before it is freed and fully reveal the incoming scene afterwards. Its decoration SHALL depend on the effects level: Full uses the neon cover/reveal with glow, Reduced uses a short token-colored fade, and Off performs the scene change with no visible animation.
 
-#### Scenario: Basic fade transition between scenes
-**Given** the transition manager is initialized  
+#### Scenario: Full level transition
+**Given** the transition manager is initialized and the effects level is Full  
 **When** a scene transition is requested  
-**Then** the current scene must fade out over 0.5 seconds  
-**And** the new scene must fade in over 0.5 seconds  
-**And** the total transition duration must be approximately 1.0 seconds
+**Then** a neon-styled cover must hide the current scene  
+**And** the new scene must be revealed afterwards  
+**And** the total transition duration must not exceed 1.0 seconds
 
-#### Scenario: Fade overlay visibility
-**Given** a fade transition is in progress  
-**When** the fade-out animation is playing  
-**Then** a black overlay must gradually cover the screen  
-**And** the overlay opacity must increase from 0% to 100%
+#### Scenario: Reduced level transition
+**Given** the effects level is Reduced  
+**When** a scene transition is requested  
+**Then** the scene change uses a short fade of at most 0.4 seconds in total  
+**And** no glow or particle decoration is shown
 
-#### Scenario: Fade overlay removal
-**Given** the fade-in animation is playing  
-**When** the new scene becomes visible  
-**Then** the black overlay must gradually reveal the new scene  
-**And** the overlay opacity must decrease from 100% to 0%
+#### Scenario: Off level transition
+**Given** the effects level is Off  
+**When** a scene transition is requested  
+**Then** the scene change completes without a visible animation
 
 ---
 

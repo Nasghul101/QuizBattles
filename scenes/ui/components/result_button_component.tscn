@@ -35,6 +35,7 @@ texture = ExtResource("3_j4c4y")
 expand_mode = 1
 stretch_mode = 5
 metadata/_edit_use_anchors_ = true
+metadata/_palette_bindings = {"self_modulate":["text","Text primary",1]}
 
 [node name="ThinkingIcon" type="TextureRect" parent="." unique_id=1517079169]
 unique_name_in_owner = true
@@ -51,3 +52,4 @@ texture = ExtResource("3_gsw65")
 expand_mode = 1
 stretch_mode = 5
 metadata/_edit_use_anchors_ = true
+metadata/_palette_bindings = {"self_modulate":["text","Text primary",1]}

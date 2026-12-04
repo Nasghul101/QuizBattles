@@ -73,9 +73,9 @@ func _check_android_connectivity() -> bool:
 
 
 func _has_local_addresses() -> bool:
-    var addresses: Array = IP.get_local_addresses()
+    var addresses: PackedStringArray = IP.get_local_addresses()
     # Filter out loopback; real connection means at least one non-loopback address
-    for addr in addresses:
-        if addr != "127.0.0.1" and not addr.starts_with("::1"):
+    for addr: String in addresses:
+        if addr != "127.0.0.1" and not addr.begins_with("::1"):
             return true
     return false

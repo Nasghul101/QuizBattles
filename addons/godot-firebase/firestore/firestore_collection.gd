@@ -42,15 +42,18 @@ func get_doc(document_id : String, from_cache : bool = false, is_listener : bool
     _process_request(task, document_id, url)
     var result = await Firebase.Firestore._handle_task_finished(task)
     if result != null:
-        var found_document = false
+        var cached_document: FirestoreDocument = null
         for child in get_children():
             if child.doc_name == document_id:
                 child.replace(result, true)
-                result = child
-                found_document = true
+                cached_document = child
                 break
         
-        if not found_document:
+        if cached_document != null:
+            result.free()
+            result = cached_document
+        else:
+            result.collection_name = collection_name
             add_child(result, true)
     else:
         print("get_document returned null for %s %s" % [collection_name, document_id])
@@ -106,10 +109,19 @@ func update(document : FirestoreDocument) -> FirestoreDocument:
     _process_request(task, document.doc_name, url, body)
     var result = await Firebase.Firestore._handle_task_finished(task)
     if result != null:
+        var cached_document: FirestoreDocument = null
         for child in get_children():
             if child.doc_name == result.doc_name:
                 child.replace(result, true)
+                cached_document = child
                 break
+
+        if cached_document != null:
+            result.free()
+            result = cached_document
+        else:
+            result.collection_name = collection_name
+            add_child(result, true)
     
         if temp_transforms != null:
             result._transforms = temp_transforms
@@ -180,18 +192,26 @@ func _get_request_url() -> String:
     return _base_url + _extended_url + collection_name
 
 func _process_request(task : FirestoreTask, document_id : String, url : String, fields := "") -> void:
-    if auth == null or auth.is_empty():
+    if (auth == null or auth.is_empty()) and not Firebase.emulating:
         Firebase._print("Unauthenticated request issued...")
-        Firebase.Auth.login_anonymous()
-        var result : Array = await Firebase.Auth.auth_request
-        if result[0] != 1:
-            Firebase.Firestore._check_auth_error(result[0], result[1])
-            return
-        Firebase._print("Client authenticated as Anonymous User.")
+        if Firebase.Auth.is_busy:
+            await Firebase.Auth.auth_request
+        if auth == null or auth.is_empty():
+            if Firebase.Auth.is_busy:
+                task._on_request_completed.call_deferred(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
+                return
+            Firebase.Auth.login_anonymous()
+            var result : Array = await Firebase.Auth.auth_request
+            if result[0] != 1:
+                Firebase.Firestore._check_auth_error(result[0], result[1])
+                task._on_request_completed.call_deferred(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
+                return
+            Firebase._print("Client authenticated as Anonymous User.")
 
     task._url = url
     task._fields = fields
-    task._headers = PackedStringArray([_AUTHORIZATION_HEADER + auth.idtoken])
+    if auth != null and auth.has("idtoken"):
+        task._headers = PackedStringArray([_AUTHORIZATION_HEADER + str(auth.idtoken)])
     Firebase.Firestore._pooled_request(task)
 
 func get_database_url(append) -> String:
@@ -211,9 +231,16 @@ func set_doc(document_id: StringName, data: Variant) -> void:
     var result = await Firebase.Firestore._handle_task_finished(task)
 
     if result != null:
+        var found := false
         for child in get_children():
             if child.doc_name == document_id:
                 child.replace(result, true)
+                found = true
                 break
+        if found:
+            result.free()
+        else:
+            result.collection_name = collection_name
+            add_child(result, true)
     else:
         print("set_document returned null for %s %s" % [collection_name, document_id])

@@ -18,7 +18,6 @@ signal baseline_data_ready()
 
 var _timer: Timer
 var _polling: bool = false
-var _poll_failed: bool = false
 var _failures: int = 0
 var _has_focus: bool = true
 var _snapshot_user: String = ""
@@ -30,7 +29,6 @@ var _was_searching: bool = false
 
 
 func _ready() -> void:
-    Firebase.Firestore.error.connect(_on_firestore_error)
     _timer = Timer.new()
     _timer.wait_time = POLL_INTERVAL
     _timer.one_shot = true
@@ -48,11 +46,6 @@ func _notification(what: int) -> void:
         _on_timer_timeout()
 
 
-func _on_firestore_error(_error: Variant = null, _status: Variant = null, _message: Variant = null) -> void:
-    if _polling:
-        _poll_failed = true
-
-
 func _on_timer_timeout() -> void:
     await poll_now()
     var interval: float = minf(POLL_INTERVAL * pow(2.0, _failures), MAX_BACKOFF_INTERVAL)
@@ -64,24 +57,19 @@ func poll_now() -> void:
     if _polling or not _has_focus or not UserDatabase.is_signed_in():
         return
     _polling = true
-    _poll_failed = false
     var username: String = UserDatabase.current_user.username
     if username != _snapshot_user:
         _snapshot_user = username
         _baseline_ready = false
 
-    var notifications: Array = await UserDatabase.get_notifications(username)
-    var friends: Array = await UserDatabase.get_friends(username)
-    var matches: Array = await UserDatabase.get_all_matches_for_player(username)
-    var searching: bool = await UserDatabase.has_random_search()
+    var snapshot: Dictionary = await UserDatabase.fetch_live_update_snapshot(username)
     _polling = false
 
-    # Query helpers return [] on errors, so a failed poll must be discarded.
-    if _poll_failed or not UserDatabase.is_signed_in() or UserDatabase.current_user.username != username:
+    if not snapshot.get("ok", false) or not UserDatabase.is_signed_in() or UserDatabase.current_user.username != username:
         _failures += 1
         return
     _failures = 0
-    _apply_results(notifications, friends, matches, searching)
+    _apply_results(snapshot.notifications, snapshot.friends, snapshot.matches, snapshot.searching)
 
 
 func _apply_results(notifications: Array, friends: Array, matches: Array, searching: bool = false) -> void:

@@ -172,6 +172,7 @@ func _pooled_request(task : FunctionTask) -> void:
 
 	if not http_request:
 		http_request = HTTPRequest.new()
+		http_request.use_threads = not Utilities.is_web()
 		Utilities.fix_http_request(http_request)
 		http_request.accept_gzip = false
 		_http_request_pool.append(http_request)
@@ -181,7 +182,11 @@ func _pooled_request(task : FunctionTask) -> void:
 	http_request.set_meta("requesting", true)
 	http_request.set_meta("lifetime", 0.0)
 	http_request.set_meta("task", task)
-	http_request.request(task._url, task._headers, task._method, task._fields)
+	var req_err: int = http_request.request(task._url, task._headers, task._method, task._fields)
+	if req_err != OK:
+		http_request.set_meta("requesting", false)
+		Firebase._printerr("Failed to start Cloud Function HTTP request (%d) for %s" % [req_err, task._url])
+		task._on_request_completed.call_deferred(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
 
 
 # -------------

@@ -25,11 +25,13 @@ var selected_username: String = ""
 var selected_button: Button = null
 var initial_load_done: bool = false
 var _initial_refresh_again: bool = false
+var _loading_friends: bool = false
+var _refresh_friends_again: bool = false
 
 
 func _ready() -> void:
     var colors : Dictionary = Utils.get_color_codes()
-    bg_texture.self_modulate = Color(colors["miscellaneous"]["App foreground"])
+    bg_texture.self_modulate = Utils.resolve_misc_color("App foreground")
     
     # Load category colors
     category_colors = colors.get("category_colors", {})
@@ -70,6 +72,11 @@ func _request_friends_refresh() -> void:
 
 ## Populate the friends list with friend display components showing statistics
 func _populate_friends_list() -> void:
+    if _loading_friends:
+        _refresh_friends_again = true
+        return
+    _loading_friends = true
+
     # Clear existing friend displays (keep AddNewFriendsButton)
     for child in friend_display.get_children():
         if child.has_method("set_player_name"):  # Only remove friend_display_components
@@ -77,21 +84,35 @@ func _populate_friends_list() -> void:
     
     # Check if user is signed in
     if not UserDatabase.is_signed_in():
+        _loading_friends = false
         return
     
     var current_username: String = UserDatabase.current_user.username
-    var friends_list: Array = await UserDatabase.get_friends(current_username)
-    var current_user_data: Dictionary = await UserDatabase.get_user_data_for_display(current_username)
+    var friend_profiles: Array = []
+    if UserDatabase.has_method("get_friends_display_data"):
+        friend_profiles = await UserDatabase.get_friends_display_data(current_username)
+    else:
+        var friends_list: Array = await UserDatabase.get_friends(current_username)
+        for friend: Dictionary in friends_list:
+            if not is_inside_tree():
+                _loading_friends = false
+                return
+            var friend_data_item: Dictionary = await UserDatabase.get_user_data_for_display(friend.username)
+            if not friend_data_item.is_empty():
+                friend_profiles.append(friend_data_item)
     if not is_inside_tree():
+        _loading_friends = false
+        return
+
+    var current_user_data: Dictionary = await UserDatabase.get_user_data_for_display(current_username)
+    if not is_inside_tree() or current_user_data.is_empty():
+        _loading_friends = false
         return
     
     # Create a display component for each friend
-    for friend: Dictionary in friends_list:
-        var friend_username: String = friend.username
-        var friend_data: Dictionary = await UserDatabase.get_user_data_for_display(friend_username)
-        
-        # Skip if friend data couldn't be loaded
-        if friend_data.is_empty():
+    for friend_data: Dictionary in friend_profiles:
+        var friend_username: String = friend_data.get("username", "")
+        if friend_username.is_empty():
             continue
         
         # Instantiate friend display component
@@ -116,6 +137,11 @@ func _populate_friends_list() -> void:
         
         # Connect pressed signal to open account popup
         display.pressed.connect(_on_friend_display_pressed.bind(friend_username))
+
+    _loading_friends = false
+    if _refresh_friends_again:
+        _refresh_friends_again = false
+        await _populate_friends_list()
 
 
 func _on_friend_display_pressed(friend_username: String) -> void:
@@ -160,7 +186,7 @@ func _get_top_categories(category_stats: Dictionary) -> Array:
 ## @param display: FriendDisplayComponent to update
 ## @param categories: Array of up to 3 category names
 func _set_category_colors(display: FriendDisplayComponent, categories: Array) -> void:
-    var default_color: Color = Color(0.3, 0.3, 0.3)  # Gray for undefined categories
+    var default_color: Color = Utils.resolve_token("states", "Undefined category")
     
     # Set first category
     if categories.size() > 0:
@@ -184,9 +210,8 @@ func _set_category_colors(display: FriendDisplayComponent, categories: Array) ->
 ## @return Color object
 func _get_category_color(category_name: String, default_color: Color) -> Color:
     if category_colors.has(category_name):
-        var color_value = category_colors[category_name]
-        if color_value != null:
-            return Color(color_value)
+        if category_colors[category_name] != null:
+            return Utils.resolve_token("category_colors", category_name, default_color)
     return default_color
 
 
@@ -260,10 +285,6 @@ func _on_name_selection_changed(username: String, is_highlighted: bool) -> void:
             selected_button = null
             send_friend_request_button.disabled = true
 
-func _on_add_new_friends_button_pressed() -> void:
-    # Show the add friends popup
-    add_friends_popup.visible = true
-
 func _on_back_button_pressed() -> void:
     # Clear name input
     name_input.text = ""
@@ -278,9 +299,6 @@ func _on_back_button_pressed() -> void:
     
     # Disable send friend request button
     send_friend_request_button.disabled = true
-    
-    # Hide popup
-    add_friends_popup.visible = false
 
 func _on_send_friend_request_button_pressed() -> void:
     # Check if a user is selected

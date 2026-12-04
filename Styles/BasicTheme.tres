@@ -14,6 +14,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {
+"bg_color": ["ui", "Surface hover", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ivg0h"]
 content_margin_left = 25.0
@@ -30,6 +34,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {
+"bg_color": ["surfaces", "Surface raised", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iii5p"]
 bg_color = Color(0.82605404, 0.14715362, 0.9999998, 1)
@@ -44,6 +52,11 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 shadow_color = Color(0.8926407, 0.5555008, 1, 1)
 shadow_size = 10
+metadata/_palette_bindings = {
+"bg_color": ["ui", "Surface pressed", 1],
+"border_color": ["ui", "Border pressed", 1],
+"shadow_color": ["ui", "Shadow pressed", 1]
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jlylp"]
 bg_color = Color(0.30980393, 0.2627451, 0.3137255, 1)
@@ -56,6 +69,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {
+"bg_color": ["surfaces", "Surface muted", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="Image" id="Image_ivg0h"]
 data = {
@@ -685,18 +702,31 @@ corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
+metadata/_palette_bindings = {
+"bg_color": ["ui", "Surface hover", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_iofpt"]
 color = Color(0.9843137, 0.8627451, 0.9529412, 1)
 thickness = 2
+metadata/_palette_bindings = {
+"color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_f1ody"]
 color = Color(0.9843137, 0.8627451, 0.9529412, 1)
 thickness = 2
+metadata/_palette_bindings = {
+"color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_ki538"]
 color = Color(0.9843137, 0.8627451, 0.9529412, 1)
 thickness = 2
+metadata/_palette_bindings = {
+"color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p37ba"]
 content_margin_left = 24.0
@@ -711,6 +741,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+metadata/_palette_bindings = {
+"bg_color": ["surfaces", "Surface raised", 1],
+"border_color": ["text", "Text primary", 1]
+}
 
 [sub_resource type="ImageTexture" id="ImageTexture_f1ody"]
 
@@ -781,3 +815,16 @@ VScrollBar/styles/grabber_highlight = SubResource("StyleBoxEmpty_iii5p")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxEmpty_nt077")
 VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_iofpt")
 VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_ki538")
+metadata/_palette_bindings = {
+"Button/colors/font_color": ["text", "Text primary", 1],
+"Button/colors/font_pressed_color": ["ui", "Text pressed", 1],
+"Label/colors/font_color": ["text", "Text primary", 1],
+"PopupMenu/colors/font_accelerator_color": ["ui", "Menu accelerator", 0.8],
+"PopupMenu/colors/font_color": ["ui", "Menu text", 1],
+"PopupMenu/colors/font_disabled_color": ["ui", "Menu disabled", 0.8],
+"PopupMenu/colors/font_hover_color": ["ui", "Menu text", 1],
+"PopupMenu/colors/font_outline_color": ["ui", "Dark overlay", 1],
+"PopupMenu/colors/font_separator_color": ["ui", "Menu text", 1],
+"PopupMenu/colors/font_separator_outline_color": ["ui", "Dark overlay", 1],
+"TextEdit/colors/font_color": ["text", "Text primary", 1]
+}

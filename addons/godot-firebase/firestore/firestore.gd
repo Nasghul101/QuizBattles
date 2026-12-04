@@ -196,17 +196,27 @@ func _check_emulating() -> void :
 func _pooled_request(task : FirestoreTask) -> void:
     if (auth == null or auth.is_empty()) and not Firebase.emulating:
         Firebase._print("Unauthenticated request issued...")
-        Firebase.Auth.login_anonymous()
-        var result : Array = await Firebase.Auth.auth_request
-        if result[0] != 1:
-            _check_auth_error(result[0], result[1])
-        Firebase._print("Client connected as Anonymous")
+        if Firebase.Auth.is_busy:
+            await Firebase.Auth.auth_request
+        if auth == null or auth.is_empty():
+            if Firebase.Auth.is_busy:
+                task._on_request_completed.call_deferred(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
+                return
+            Firebase.Auth.login_anonymous()
+            var result : Array = await Firebase.Auth.auth_request
+            if result[0] != 1:
+                _check_auth_error(result[0], result[1])
+                task._on_request_completed.call_deferred(HTTPRequest.RESULT_REQUEST_FAILED, 0, PackedStringArray(), PackedByteArray())
+                return
+            Firebase._print("Client connected as Anonymous")
 
     if auth != null and auth.has("idtoken"):
         task._headers = PackedStringArray([_AUTHORIZATION_HEADER + str(auth.idtoken)])
 
-    var	http_request = HTTPRequest.new()
-    http_request.timeout = 5
+    var http_request = HTTPRequest.new()
+    http_request.timeout = 20
+    http_request.use_threads = not Utilities.is_web()
+    http_request.accept_gzip = false
     Utilities.fix_http_request(http_request)
     add_child(http_request)
     http_request.request_completed.connect(
@@ -215,7 +225,11 @@ func _pooled_request(task : FirestoreTask) -> void:
             http_request.queue_free()
     )
     
-    http_request.request(task._url, task._headers, task._method, task._fields)
+    var req_err: int = http_request.request(task._url, task._headers, task._method, task._fields)
+    if req_err != OK:
+        Firebase._printerr("Failed to start Firestore HTTP request (%d) for %s" % [req_err, task._url])
+        http_request.queue_free()
+        task._on_request_completed.call_deferred(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
 
 func _on_FirebaseAuth_login_succeeded(auth_result : Dictionary) -> void:
     auth = auth_result
@@ -231,6 +245,9 @@ func _on_FirebaseAuth_token_refresh_succeeded(auth_result : Dictionary) -> void:
 
 func _on_FirebaseAuth_logout() -> void:
     auth = {}
+    for coll in get_children():
+        if coll is FirestoreCollection:
+            coll.auth = {}
 
 func _check_auth_error(code : int, message : String) -> void:
     var err : String

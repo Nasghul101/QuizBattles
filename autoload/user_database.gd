@@ -78,7 +78,10 @@ func _ready() -> void:
 
 func _on_firestore_error(error: Variant = {}, _status: Variant = null, _message: Variant = null) -> void:
     if error is Dictionary:
-        _last_error = error
+        if error.has("error") and error.error is Dictionary:
+            _last_error = error.error
+        else:
+            _last_error = error
     else:
         _last_error = {"code": error, "status": str(_status), "message": str(_message)}
 
@@ -679,11 +682,7 @@ func _load_profile_by_username(username: String) -> Dictionary:
     return profile.data
 
 
-## Get user data safe for display in UI (no email or credentials).
-func get_user_data_for_display(username: String) -> Dictionary:
-    var profile: Dictionary = await _load_profile_by_username(username)
-    if profile.is_empty():
-        return {}
+func _display_data_from_profile(profile: Dictionary) -> Dictionary:
     return {
         "username": profile.get("username", ""),
         "avatar_path": profile.get("avatar_path", DEFAULT_AVATAR_PATH),
@@ -694,6 +693,14 @@ func get_user_data_for_display(username: String) -> Dictionary:
         "friend_wins": profile.get("friend_wins", {}),
         "category_stats": profile.get("category_stats", {})
     }
+
+
+## Get user data safe for display in UI (no email or credentials).
+func get_user_data_for_display(username: String) -> Dictionary:
+    var profile: Dictionary = await _load_profile_by_username(username)
+    if profile.is_empty():
+        return {}
+    return _display_data_from_profile(profile)
 
 
 ## Search users whose username starts with the query (case-insensitive).
@@ -816,20 +823,13 @@ func remove_notification(username: String, notification_id: String) -> Dictionar
     return {"success": true}
 
 
-## Get a user's notifications, oldest first. Expired notifications (older than 3 days)
-## are hidden and deleted. Only the recipient may read them.
-func get_notifications(username: String) -> Array:
-    var user: Dictionary = await _resolve_user(username)
-    if not user.found:
-        return []
-
+func _fetch_notifications_result(uid: String) -> Dictionary:
     var firestore_query: FirestoreQuery = FirestoreQuery.new() \
         .from("notifications") \
-        .where("recipient_uid", FirestoreQuery.OPERATOR.EQUAL, user.uid)
+        .where("recipient_uid", FirestoreQuery.OPERATOR.EQUAL, uid)
     var res: Dictionary = await _fs_query(firestore_query)
     if not res.ok:
-        push_error("Could not load notifications: %s" % res.message)
-        return []
+        return {"ok": false, "message": res.message, "data": []}
 
     var now: float = Time.get_unix_time_from_system()
     var notifications: Array = []
@@ -840,7 +840,21 @@ func get_notifications(username: String) -> Array:
             continue
         notifications.append(notification)
     notifications.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.timestamp < b.timestamp)
-    return notifications
+    return {"ok": true, "data": notifications}
+
+
+## Get a user's notifications, oldest first. Expired notifications (older than 3 days)
+## are hidden and deleted. Only the recipient may read them.
+func get_notifications(username: String) -> Array:
+    var user: Dictionary = await _resolve_user(username)
+    if not user.found:
+        return []
+
+    var res: Dictionary = await _fetch_notifications_result(user.uid)
+    if not res.ok:
+        push_error("Could not load notifications: %s" % res.message)
+        return []
+    return res.data
 
 
 func mark_notification_read(username: String, notification_id: String) -> Dictionary:
@@ -962,6 +976,29 @@ func remove_friend(username: String, friend_username: String) -> Dictionary:
     return {"success": true}
 
 
+func _fetch_friends_result(uid: String, full_display: bool) -> Dictionary:
+    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
+        .from("friendships") \
+        .where("participant_uids", FirestoreQuery.OPERATOR.ARRAY_CONTAINS, uid)
+    var res: Dictionary = await _fs_query(firestore_query)
+    if not res.ok:
+        return {"ok": false, "message": res.message, "data": []}
+
+    var friends: Array = []
+    for item: Dictionary in res.data:
+        for friend_uid: String in item.data.get("participant_uids", []):
+            if friend_uid == uid:
+                continue
+            var profile: Dictionary = await _fs_get("users", friend_uid)
+            if not profile.ok:
+                if profile.status == "NOT_FOUND":
+                    continue
+                return {"ok": false, "message": profile.message, "data": []}
+            if not profile.data.is_empty():
+                friends.append(_display_data_from_profile(profile.data) if full_display else _public_profile(profile.data))
+    return {"ok": true, "data": friends}
+
+
 ## Get the friends of the signed-in user.
 ##
 ## @return Array of {username, avatar_path}
@@ -971,25 +1008,28 @@ func get_friends(username: String) -> Array:
         push_error("Cannot get friends: user '%s' does not exist" % username)
         return []
 
-    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
-        .from("friendships") \
-        .where("participant_uids", FirestoreQuery.OPERATOR.ARRAY_CONTAINS, user.uid)
-    var res: Dictionary = await _fs_query(firestore_query)
+    var res: Dictionary = await _fetch_friends_result(user.uid, false)
     if not res.ok:
         # Queries still in flight during sign-out are denied by the rules; not an error.
         if is_signed_in():
             push_error("Could not load friends: %s" % res.message)
         return []
+    return res.data
 
-    var friends: Array = []
-    for item: Dictionary in res.data:
-        for friend_uid: String in item.data.get("participant_uids", []):
-            if friend_uid == user.uid:
-                continue
-            var profile: Dictionary = await _fs_get("users", friend_uid)
-            if profile.ok:
-                friends.append(_public_profile(profile.data))
-    return friends
+
+## Get display data for all friends of the signed-in user in a single pass.
+func get_friends_display_data(username: String) -> Array:
+    var user: Dictionary = await _resolve_user(username)
+    if not user.found:
+        push_error("Cannot get friends: user '%s' does not exist" % username)
+        return []
+
+    var res: Dictionary = await _fetch_friends_result(user.uid, true)
+    if not res.ok:
+        if is_signed_in():
+            push_error("Could not load friends: %s" % res.message)
+        return []
+    return res.data
 
 
 ## ============================================================================
@@ -1050,25 +1090,32 @@ func get_match(match_id: String) -> Dictionary:
     return res.data
 
 
+func _fetch_matches_result(uid: String) -> Dictionary:
+    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
+        .from("matches") \
+        .where("participant_uids", FirestoreQuery.OPERATOR.ARRAY_CONTAINS, uid)
+    var res: Dictionary = await _fs_query(firestore_query)
+    if not res.ok:
+        return {"ok": false, "message": res.message, "data": []}
+
+    var matches: Array = []
+    for item: Dictionary in res.data:
+        matches.append(item.data)
+    return {"ok": true, "data": matches}
+
+
 ## Get all matches (active and finished) of the signed-in player.
 func get_all_matches_for_player(username: String) -> Array:
     var user: Dictionary = await _resolve_user(username)
     if not user.found:
         return []
 
-    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
-        .from("matches") \
-        .where("participant_uids", FirestoreQuery.OPERATOR.ARRAY_CONTAINS, user.uid)
-    var res: Dictionary = await _fs_query(firestore_query)
+    var res: Dictionary = await _fetch_matches_result(user.uid)
     if not res.ok:
         if is_signed_in():
             push_error("Could not load matches: %s" % res.message)
         return []
-
-    var matches: Array = []
-    for item: Dictionary in res.data:
-        matches.append(item.data)
-    return matches
+    return res.data
 
 
 ## Mode of a match; matches stored without the field are friend matches.
@@ -1097,17 +1144,57 @@ func find_random_opponent() -> Dictionary:
     }
 
 
+func _fetch_random_search_result(uid: String) -> Dictionary:
+    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
+        .from("random_searches") \
+        .where("uid", FirestoreQuery.OPERATOR.EQUAL, uid)
+    var res: Dictionary = await _fs_query(firestore_query)
+    if not res.ok:
+        return {"ok": false, "message": res.message, "searching": false}
+    return {"ok": true, "searching": not res.data.is_empty()}
+
+
 ## Whether the signed-in player has a waiting random-opponent search.
 ## Returns false when the search state could not be loaded.
 func has_random_search() -> bool:
     if not is_signed_in():
         return false
 
-    var firestore_query: FirestoreQuery = FirestoreQuery.new() \
-        .from("random_searches") \
-        .where("uid", FirestoreQuery.OPERATOR.EQUAL, current_user.uid)
-    var res: Dictionary = await _fs_query(firestore_query)
-    return res.ok and not res.data.is_empty()
+    var res: Dictionary = await _fetch_random_search_result(current_user.uid)
+    return res.ok and res.searching
+
+
+## Fetch notifications, friends, matches and matchmaking state for LiveUpdateService.
+## Returns {ok, notifications, friends, matches, searching} so poll errors cannot be
+## confused with unrelated UI requests.
+func fetch_live_update_snapshot(username: String) -> Dictionary:
+    var user: Dictionary = await _resolve_user(username)
+    if not user.ok or not user.found:
+        return {"ok": false}
+
+    var notif_res: Dictionary = await _fetch_notifications_result(user.uid)
+    if not notif_res.ok:
+        return {"ok": false}
+
+    var friends_res: Dictionary = await _fetch_friends_result(user.uid, false)
+    if not friends_res.ok:
+        return {"ok": false}
+
+    var matches_res: Dictionary = await _fetch_matches_result(user.uid)
+    if not matches_res.ok:
+        return {"ok": false}
+
+    var search_res: Dictionary = await _fetch_random_search_result(user.uid)
+    if not search_res.ok:
+        return {"ok": false}
+
+    return {
+        "ok": true,
+        "notifications": notif_res.data,
+        "friends": friends_res.data,
+        "matches": matches_res.data,
+        "searching": search_res.searching
+    }
 
 
 func get_active_matches_for_player(username: String) -> Array:

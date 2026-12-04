@@ -49,6 +49,7 @@ var _needs_refresh : bool = false
 var is_busy : bool = false
 var has_child : bool = false
 var is_oauth_login: bool = false
+var _session_gen : int = 0
 
 
 var tcp_server : TCPServer = TCPServer.new()
@@ -157,6 +158,8 @@ func _ready() -> void:
 	tcp_timer.wait_time = tcp_timeout
 	tcp_timer.timeout.connect(_tcp_stream_timer)
 
+	use_threads = not Utilities.is_web()
+	accept_gzip = false
 	Utilities.fix_http_request(self)
 	if Utilities.is_web():
 		_local_uri += "tmp_js_export.html"
@@ -232,7 +235,9 @@ func signup_with_email_and_password(email : String, password : String) -> void:
 		_login_request_body.password = ""
 		if err != OK:
 			is_busy = false
+			auth_request_type = Auth_Type.NONE
 			Firebase._printerr("Error signing up with password and email: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 
 # Called with Firebase.Auth.anonymous_login()
@@ -246,7 +251,9 @@ func login_anonymous() -> void:
 		var err = request(_base_url + _signup_request_url, _headers, HTTPClient.METHOD_POST, JSON.stringify(_anonymous_login_request_body))
 		if err != OK:
 			is_busy = false
+			auth_request_type = Auth_Type.NONE
 			Firebase._printerr("Error logging in as anonymous: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 # Called with Firebase.Auth.login_with_email_and_password(email, password)
 # You must pass in the email and password to this function for it to work correctly
@@ -262,7 +269,9 @@ func login_with_email_and_password(email : String, password : String) -> void:
 		_login_request_body.password = ""
 		if err != OK:
 			is_busy = false
+			auth_request_type = Auth_Type.NONE
 			Firebase._printerr("Error logging in with password and email: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 # Login with a custom valid token
 # The token needs to be generated using an external service/function
@@ -274,7 +283,9 @@ func login_with_custom_token(token : String) -> void:
 		var err = request(_base_url + _signin_custom_token_url, _headers, HTTPClient.METHOD_POST, JSON.stringify(_custom_token_body))
 		if err != OK:
 			is_busy = false
+			auth_request_type = Auth_Type.NONE
 			Firebase._printerr("Error logging in with custom token: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 # Open a web page in browser redirecting to Google oAuth2 page for the current project
 # Once given user's authorization, a token will be generated.
@@ -377,7 +388,10 @@ func login_with_oauth(_token: String, provider: AuthProvider) -> void:
 
 			if err != OK:
 				is_busy = false
+				requesting = Requests.NONE
+				auth_request_type = Auth_Type.NONE
 				Firebase._printerr("Error logging in with oauth: %s" % err)
+				auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 # Login with a Google ID token (e.g. from the Android Credential Manager plugin).
 # Unlike login_with_oauth, no token exchange happens and the token is sent as id_token.
@@ -396,7 +410,10 @@ func login_with_google_id_token(id_token: String) -> void:
 	var err = request(_base_url + _signin_with_oauth_request_url, _headers, HTTPClient.METHOD_POST, JSON.stringify(body))
 	if err != OK:
 		is_busy = false
+		requesting = Requests.NONE
+		auth_request_type = Auth_Type.NONE
 		Firebase._printerr("Error logging in with Google ID token: %s" % err)
+		auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 
 # Exchange the authorization oAuth2 code obtained from browser with a proper access id_token
@@ -460,6 +477,7 @@ func _tcp_stream_timer() -> void:
 
 # Function used to logout of the system, this will also remove_at the local encrypted auth file if there is one
 func logout() -> void:
+	_session_gen += 1
 	auth = {}
 	remove_auth()
 	logged_out.emit()
@@ -484,7 +502,9 @@ func manual_token_refresh(auth_data):
 	var err = request(_refresh_request_base_url + _refresh_request_url, _headers, HTTPClient.METHOD_POST, JSON.stringify(_refresh_request_body))
 	if err != OK:
 		is_busy = false
+		_needs_refresh = false
 		Firebase._printerr("Error manually refreshing token: %s" % err)
+		auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 
 # This function is called whenever there is an authentication request to Firebase
@@ -693,12 +713,14 @@ func get_user_data() -> void:
 		if not is_logged_in():
 			print_debug("Not logged in")
 			is_busy = false
+			auth_request.emit(ERR_UNAUTHORIZED, "Not logged in")
 			return
 
 		var err = request(_base_url + _userdata_request_url, _headers, HTTPClient.METHOD_POST, JSON.stringify({"idToken":auth.idtoken}))
 		if err != OK:
 			is_busy = false
 			Firebase._printerr("Error getting user data: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 
 
 # Function used to delete the account of the currently authenticated user
@@ -709,12 +731,15 @@ func delete_user_account() -> void:
 		if err != OK:
 			is_busy = false
 			Firebase._printerr("Error deleting user: %s" % err)
+			auth_request.emit(ERR_CANT_CONNECT, "Error connecting to auth service: %s" % err)
 		else:
 			remove_auth()
 
 
 # Function is called when a new token is issued to a user. The function will yield until the token has expired, and then request a new one.
 func begin_refresh_countdown() -> void:
+	_session_gen += 1
+	var my_gen : int = _session_gen
 	var refresh_token = null
 	var expires_in = 1000
 	auth = get_clean_keys(auth)
@@ -729,6 +754,9 @@ func begin_refresh_countdown() -> void:
 	_needs_refresh = true
 	token_refresh_succeeded.emit(auth)
 	await get_tree().create_timer(float(expires_in)).timeout
+	if my_gen != _session_gen or not is_logged_in() or is_busy:
+		return
+	is_busy = true
 	_refresh_request_body.refresh_token = refresh_token
 	var err = request(_refresh_request_base_url + _refresh_request_url, _headers, HTTPClient.METHOD_POST, JSON.stringify(_refresh_request_body))
 	if err != OK:

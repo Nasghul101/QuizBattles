@@ -7,8 +7,8 @@ extends Control
 ## Supports multi-page navigation with swipe gestures and bottom navigation buttons.
 ## Displays and manages notifications with visual indicators.
 
-## Color to apply to notifications button when unread notifications exist
-@export var notification_indicator_color: Color = Color(1.0, 0.8, 0.0)  # Yellow
+## Token (section "states" in color_codes.json) for the notifications button when unread notifications exist
+@export var notification_indicator_token: String = "Unread notification"
 
 signal initial_load_finished
 
@@ -51,13 +51,16 @@ func _ready() -> void:
     GlobalSignalBus.notifications_changed.connect(notifications_popup.apply_notification_changes)
 
     await notifications_popup.load_notifications()
-    await notifications_popup.update_unread_state()
+    if not is_inside_tree():
+        return
 
     # Set initial page name
     _update_page_name(current_page)
     
     if not page_clip_container.is_initialized:
         await page_clip_container.initialized
+    if not is_inside_tree():
+        return
     current_page = Utils.last_lobby_page
     page_clip_container.current_page = current_page
     page_clip_container.animate_to_page(current_page, not _preparing_startup)
@@ -65,11 +68,15 @@ func _ready() -> void:
     _update_page_name(current_page)
 
     await notifications_popup.refresh_email_reminder()
+    if not is_inside_tree():
+        return
 
     for page_name_to_load: String in ["ChallengePage", "FriendlyBattlePage", "SocialsPage"]:
         var page = pages_container.get_node(page_name_to_load)
         if not page.initial_load_done:
             await page.initial_load_finished
+            if not is_inside_tree():
+                return
     initial_load_done = true
     initial_load_finished.emit()
 
@@ -125,9 +132,13 @@ func _on_account_button_pressed() -> void:
         Utils.navigate_to_scene("register_login")
 
 
-## Highlight the notifications button while something is unread
+## Highlight the notifications button (and pulse it at Full effects) while something is unread
 func _on_notifications_unread_changed(has_unread: bool) -> void:
-    notifications_button.modulate = notification_indicator_color if has_unread else Color.WHITE
+    notifications_button.modulate = Utils.resolve_token("states", notification_indicator_token) if has_unread else Color.WHITE
+    if has_unread:
+        MotionPresets.pulse(notifications_button)
+    else:
+        MotionPresets.stop_pulse(notifications_button)
 
 
 ## Handle connection state changes

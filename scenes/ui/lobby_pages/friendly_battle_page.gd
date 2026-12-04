@@ -87,6 +87,7 @@ func _populate_active_matches() -> void:
     
     # Create buttons for each match, alternating between left and right
     var match_index = 0
+    var new_buttons: Array = []
     for match in matches:
         var opponent_username = MatchHelper.get_opponent_username(match, UserDatabase.current_user.username)
         
@@ -116,8 +117,10 @@ func _populate_active_matches() -> void:
         
         # Connect button pressed signal
         button.pressed.connect(_on_button_pressed.bind(match.match_id))
+        new_buttons.append(button)
         
         match_index += 1
+    MotionPresets.enter(new_buttons)
     _loading_matches = false
 
 
